@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>强化学习 on 翠速小筑</title>
+		<link>https://wsb-666.github.io/my-blog/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/</link>
+		<description>Recent content in 强化学习 on 翠速小筑</description>
+		<generator>Hugo</generator>
+		<language>zh-Hans</language>
+		
+		
+		
+		
+			<lastBuildDate>Thu, 12 Nov 2026 12:00:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://wsb-666.github.io/my-blog/tags/%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0/rss.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>世界模型是什么：五种类别，以及机器人在用哪几种</title>
+				<link>https://wsb-666.github.io/my-blog/posts/post5/</link>
+				<pubDate>Thu, 12 Nov 2026 12:00:00 +0800</pubDate>
+				<guid>https://wsb-666.github.io/my-blog/posts/post5/</guid>
+				<description>&lt;p&gt;假设有人蒙上你的眼睛，让你把一杯水端到三米外的桌子上。&lt;/p&gt;&#xA;&lt;p&gt;你多半不会直接走。你会先在脑子里过一遍：桌子在左手边，中间有把椅子要绕开，手抬到胸口高度，走慢一点。然后才迈步，边走边感觉杯子的晃动，随时微调。&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;这个&amp;quot;先在脑子里演一遍&amp;quot;的能力，就是世界模型（world model）。&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;机器人没有这种直觉。它得在几毫秒内算出一件事：我做一个动作，世界会变成什么样。算得出来，它才敢动。&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

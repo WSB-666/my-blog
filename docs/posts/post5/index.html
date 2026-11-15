@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"
+  x-data
+  :class="$store.darkMode.isDark() ? 'dark' : 'light'"
+  :data-theme="$store.darkMode.theme()">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界模型是什么：五种类别，以及机器人在用哪几种 | 翠速小筑</title>
+
+    
+  
+    <link href="/my-blog/favicon.svg" rel="icon" type="image/x-icon" />
+  
+
+
+<link rel="canonical" href="https://wsb-666.github.io/my-blog/posts/post5/" />
+
+
+
+<meta name="author" content="WSB-666" />
+<meta name="description" content="从&#34;先在脑子里演一遍&#34;讲起，把世界模型分成五类，说明机器人在用哪几种、为什么难，以及怎么判断一个&#34;世界模型&#34;是不是真能上机器人。" />
+
+
+<meta name="keywords" content="世界模型,机器人,强化学习">
+
+
+
+<meta name="generator" content="Hugo 0.169.0">
+
+
+<meta property="og:url" content="https://wsb-666.github.io/my-blog/posts/post5/">
+	<meta property="og:site_name" content="翠速小筑">
+	<meta property="og:title" content="世界模型是什么：五种类别，以及机器人在用哪几种">
+	<meta property="og:description" content="从&#34;先在脑子里演一遍&#34;讲起，把世界模型分成五类，说明机器人在用哪几种、为什么难，以及怎么判断一个&#34;世界模型&#34;是不是真能上机器人。">
+	<meta property="og:locale" content="zh_Hans">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-11-12T12:00:00+08:00">
+		<meta property="article:modified_time" content="2026-11-12T12:00:00+08:00">
+		<meta property="article:tag" content="世界模型">
+		<meta property="article:tag" content="机器人">
+		<meta property="article:tag" content="强化学习">
+
+
+
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="世界模型是什么：五种类别，以及机器人在用哪几种">
+	<meta name="twitter:description" content="从&#34;先在脑子里演一遍&#34;讲起，把世界模型分成五类，说明机器人在用哪几种、为什么难，以及怎么判断一个&#34;世界模型&#34;是不是真能上机器人。">
+
+
+
+
+  
+
+<link rel="stylesheet" href="/my-blog/css/output.min.css" />
+
+
+<style>
+
+#dream-global-bg {
+  background-image: url(/my-blog/img/background-fresh.jpg);
+}
+
+
+
+html.dark #dream-global-bg {
+  background-image: url(/my-blog/img/background-aurora.jpg);
+}
+
+</style>
+
+
+
+    
+
+
+<style>
+  pre {
+    padding: 1em;
+    overflow: auto;
+  }
+</style>
+
+
+
+
+
+
+
+
+
+    
+    <link rel="stylesheet" href="/my-blog/css/custom.css" />
+    
+
+    <script>
+      window.lightTheme = 'emerald'
+      window.darkTheme = 'forest'
+
+      ;(function() {
+        const isDark = ('hugo-theme-dream-is-dark' in localStorage)
+          ? window.localStorage.getItem('hugo-theme-dream-is-dark') === 'y'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches
+        const theme = isDark ? window.darkTheme : window.lightTheme
+
+        document.documentElement.setAttribute('data-theme', theme)
+      })()
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.12/dist/cdn.min.js" integrity="sha256-V7N9fK6aJ9ll/a5K3MhEJF39xAfmVa7oXc//OggDaj8=" crossorigin="anonymous"></script>
+  </head>
+
+  <body x-data="{
+    flip: false,
+  }">
+    
+      <div id="dream-global-bg"></div>
+    
+
+    
+<nav x-data="{ isSticky: false }"
+  x-init="window.addEventListener('scroll', () => { isSticky = window.scrollY > 30 })"
+  class="sticky top-0 z-30 mt-4 lg:mt-8 py-4"
+  :class="{ 'bg-base-100 shadow-lg dark:border-b dark:border-base-content/30': isSticky }">
+
+  
+  <div class="container flex justify-between px-4">
+  
+    <section class="flex items-center gap-2">
+      <div class="avatar cursor-pointer hover:avatar-online" @click="flip = !flip" title="翻转一下！">
+        <div class="w-12 h-12 rounded-full select-none">
+          <img src="/my-blog/" alt="翠速小筑" />
+        </div>
+      </div>
+
+      
+      <div>
+        
+        <a href="https://wsb-666.github.io/my-blog/" class="text-lg font-semibold cursor-pointer">
+          翠速小筑
+        </a>
+        
+        
+        <div class="text-base-content/60 text-sm">把每一次踩坑，都留成路标。</div>
+        
+      </div>
+      
+    </section>
+
+    
+    
+
+    <div class="dropdown dropdown-end sm:hidden">
+      <div tabindex="0" role="button" class="btn btn-ghost btn-square" aria-label="Select an option">
+        <ion-icon name="menu" class="text-2xl"></ion-icon>
+      </div>
+      <ul tabindex="0" class="dropdown-content menu w-36 bg-base-100 rounded-box z-10 shadow-md">
+        
+
+
+
+
+
+
+
+<li>
+  <div role="link" tabindex="0" class="inline-flex items-center p-2 cursor-pointer" @click="flip = !flip" title="关于">
+    <ion-icon name="information-circle"></ion-icon>关于</div>
+</li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li>
+  <a class="inline-flex items-center p-2 cursor-pointer" href="/my-blog/index.xml" title="RSS">
+    <ion-icon name="logo-rss"></ion-icon>
+    RSS
+  </a>
+</li>
+
+
+
+
+<li>
+  <a class="inline-flex items-center p-2 cursor-pointer" href="/my-blog/posts" title="归档">
+    <ion-icon name="archive"></ion-icon>
+    归档
+  </a>
+</li>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<li>
+  <a class="inline-flex items-center p-2 cursor-pointer" href="/my-blog/tags" title="所有标签">
+    <ion-icon name="pricetags"></ion-icon>
+    所有标签
+  </a>
+</li>
+
+
+
+
+
+
+      </ul>
+    </div>
+    <section class="hidden sm:flex sm:items-center sm:gap-2 md:gap-4">
+      
+
+      
+      
+
+
+
+
+<div role="link" tabindex="0" class="text-sm font-semibold cursor-pointer hover:underline" @click="flip = !flip" title="关于">关于</div>
+
+
+
+
+
+      
+      
+
+
+
+
+
+
+
+      
+      
+<a class="group inline-flex items-center p-2 rounded-full cursor-pointer hover:bg-primary" href="/my-blog/index.xml" title="RSS">
+  <ion-icon class="group-hover:text-primary-content" name="logo-rss"></ion-icon>
+</a>
+
+
+      
+      
+<a class="group inline-flex items-center p-2 rounded-full cursor-pointer hover:bg-primary" href="/my-blog/posts" title="归档">
+  <ion-icon class="group-hover:text-primary-content" name="archive"></ion-icon>
+</a>
+
+
+      
+      
+
+
+
+
+
+
+
+      
+      
+<a class="group inline-flex items-center p-2 rounded-full cursor-pointer hover:bg-primary" href="/my-blog/tags" title="所有标签">
+  <ion-icon class="group-hover:text-primary-content" name="pricetags"></ion-icon>
+</a>
+
+
+      
+
+      
+
+      
+    </section>
+  </div>
+</nav>
+
+
+    <div class="flip-container" :class="{ 'flip-it': flip }">
+      <div class="flipper">
+        <div class="front">
+          <div class="container">
+            
+<div class="lg:grid lg:grid-cols-4 gap-4 mt-4 px-4">
+  <div class="hidden lg:block">
+    
+  </div>
+
+  <div class="lg:col-span-2">
+    <article class="mx-auto prose prose-quoteless dark:prose-invert" id="dream-single-post-main" itemscope itemtype="http://schema.org/Article">
+      
+	<meta itemprop="name" content="世界模型是什么：五种类别，以及机器人在用哪几种">
+	<meta itemprop="description" content="从&#34;先在脑子里演一遍&#34;讲起，把世界模型分成五类，说明机器人在用哪几种、为什么难，以及怎么判断一个&#34;世界模型&#34;是不是真能上机器人。">
+	<meta itemprop="datePublished" content="2026-11-12T12:00:00+08:00">
+	<meta itemprop="dateModified" content="2026-11-12T12:00:00+08:00">
+	<meta itemprop="wordCount" content="3578">
+	<meta itemprop="keywords" content="世界模型,机器人,强化学习">
+
+      <header>
+        <h1 itemprop="headline">世界模型是什么：五种类别，以及机器人在用哪几种</h1>
+        <p class="text-sm">
+          
+            <span data-format="luxon">2026-11-12T12:00:00&#43;08:00</span>
+          
+
+          | <span>8分钟阅读</span>
+
+          
+            | <span>更新于
+              
+                <span data-format="luxon">2026-11-12T12:00:00&#43;08:00</span>
+              
+            </span>
+          
+        </p>
+
+        
+        <div class="flex justify-between">
+          
+            <div class="flex items-center">
+  
+  <span>@</span>
+  
+
+  <span itemprop="author" itemscope itemtype="https://schema.org/Person">
+  
+    <span itemprop="name">WSB-666</span>
+  
+  </span>
+</div>
+
+          
+
+          <div class="flex items-center gap-2">
+  
+  
+
+  
+  
+  
+  
+  
+    <a class="group inline-flex items-center p-2 rounded-full cursor-pointer hover:bg-primary"
+      href="https://x.com/intent/post?text=%e4%b8%96%e7%95%8c%e6%a8%a1%e5%9e%8b%e6%98%af%e4%bb%80%e4%b9%88%ef%bc%9a%e4%ba%94%e7%a7%8d%e7%b1%bb%e5%88%ab%ef%bc%8c%e4%bb%a5%e5%8f%8a%e6%9c%ba%e5%99%a8%e4%ba%ba%e5%9c%a8%e7%94%a8%e5%93%aa%e5%87%a0%e7%a7%8d&amp;url=https://wsb-666.github.io/my-blog/posts/post5/" target="_blank" rel="noopener noreferrer"
+      title="Share on X">
+      <ion-icon class="group-hover:text-primary-content" name="logo-x"></ion-icon>
+    </a>
+  
+    <a class="group inline-flex items-center p-2 rounded-full cursor-pointer hover:bg-primary"
+      href="https://facebook.com/sharer/sharer.php?u=https://wsb-666.github.io/my-blog/posts/post5/" target="_blank" rel="noopener noreferrer"
+      title="Share on Facebook">
+      <ion-icon class="group-hover:text-primary-content" name="logo-facebook"></ion-icon>
+    </a>
+  
+    <a class="group inline-flex items-center p-2 rounded-full cursor-pointer hover:bg-primary"
+      href="https://wa.me/?text=%e4%b8%96%e7%95%8c%e6%a8%a1%e5%9e%8b%e6%98%af%e4%bb%80%e4%b9%88%ef%bc%9a%e4%ba%94%e7%a7%8d%e7%b1%bb%e5%88%ab%ef%bc%8c%e4%bb%a5%e5%8f%8a%e6%9c%ba%e5%99%a8%e4%ba%ba%e5%9c%a8%e7%94%a8%e5%93%aa%e5%87%a0%e7%a7%8d%20https://wsb-666.github.io/my-blog/posts/post5/" target="_blank" rel="noopener noreferrer"
+      title="Share on WhatsApp">
+      <ion-icon class="group-hover:text-primary-content" name="logo-whatsapp"></ion-icon>
+    </a>
+  
+
+  
+  
+</div>
+
+        </div>
+      </header>
+
+      <section id="dream-single-post-content" itemprop="articleBody">
+        
+          <figure>
+            <img class="z-30" src="/my-blog/img/covers/post5-world-model.jpg" alt="世界模型是什么：五种类别，以及机器人在用哪几种" />
+            
+          </figure>
+        
+
+        <p>假设有人蒙上你的眼睛，让你把一杯水端到三米外的桌子上。</p>
+<p>你多半不会直接走。你会先在脑子里过一遍：桌子在左手边，中间有把椅子要绕开，手抬到胸口高度，走慢一点。然后才迈步，边走边感觉杯子的晃动，随时微调。</p>
+<p><strong>这个&quot;先在脑子里演一遍&quot;的能力，就是世界模型（world model）。</strong></p>
+<p>机器人没有这种直觉。它得在几毫秒内算出一件事：我做一个动作，世界会变成什么样。算得出来，它才敢动。</p>
+<h2 id="一一个你可能没注意到的事实">一、一个你可能没注意到的事实</h2>
+<p>上一篇讲滤波器时，我提过一个前提：卡尔曼滤波要求你提供&quot;运动模型&quot;和&quot;观测模型&quot;。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>下一步在哪 = 现在在哪 + 速度 × 时间
+</span></span><span style="display:flex;"><span>看到的距离 = 真实距离 + 噪声
+</span></span></code></pre></div><p>这两句话哪来的？不是天上掉的，是人量出来的：轮子多大、轮距多宽、陀螺仪抖得多厉害。</p>
+<p><strong>&ldquo;世界会怎么变&quot;的这套描述，就是世界模型。</strong> 以前是人写公式，现在流行让神经网络从数据里自己学——这就是这个词突然火起来的原因。</p>
+<h2 id="二它到底在算什么">二、它到底在算什么</h2>
+<p>一句话：<strong>给它&quot;现在&quot;和&quot;我想做什么&rdquo;，它告诉你&quot;接下来会怎样&quot;。</strong></p>
+<p>最容易搞混的是它和&quot;策略&quot;的关系，用下棋打比方：</p>
+<ul>
+<li><strong>策略</strong>：我该走哪一步</li>
+<li><strong>世界模型</strong>：我走这一步，对方大概会怎么应</li>
+<li><strong>仿真器</strong>：一个用物理引擎搭的沙盘，也能推演，但它靠物理定律算，不靠学习</li>
+</ul>
+<p>所以有一句话很重要：<strong>只能自动播放、不接动作输入的视频，不是机器人的世界模型。</strong> 它像一部纪录片，你没法问它&quot;如果往左打方向会怎样&quot;。而机器人做决定，问的恰恰全是&quot;如果&quot;。</p>
+<h2 id="三五种记法">三、五种&quot;记法&quot;</h2>
+<p>不同方法真正的区别，是<strong>它们把世界记成什么样子</strong>。这个角度最好理解。</p>
+<h3 id="记成公式像物理课本">记成公式：像物理课本</h3>
+<p>写个方程，代入数字，算结果。精确、可解释、算得飞快。</p>
+<p>问题是稍微复杂一点就写不出来。机械臂夹一块软豆腐，豆腐怎么变形？轮子压过湿地，摩擦力怎么变？方程列不出来，这条路就断了。</p>
+<h3 id="记成一串数字像给画面写内容摘要">记成一串数字：像给画面写&quot;内容摘要&quot;</h3>
+<p>公式写不出来，那就让神经网络自己总结。它把一帧画面压缩成几十个数字，你可以理解成&quot;这帧画面的内容摘要&quot;：前方有障碍、速度 0.3 米每秒、地面是平的。</p>
+<p>然后它学的不是&quot;下一帧长什么样&quot;，而是&quot;这串摘要 + 我的动作 → 下一串摘要&quot;。</p>
+<p><strong>好处是快得离谱。</strong> 不用画图，一秒能试上百种走法。Dreamer 系列就是靠这个，在《我的世界》里从零学会挖钻石；DayDreamer 让真四足机器人一小时内学会走路。</p>
+<p><strong>坏处是这串数字只有它自己看得懂</strong>，你没法检查它是不是想歪了；而且想得越远越离谱，像传话游戏。</p>
+<h3 id="记成一帧帧画面像拍预告片">记成一帧帧画面：像拍预告片</h3>
+<p>给前几秒画面，生成后面几秒。Sora、Genie、英伟达的 Cosmos 都属于这类。</p>
+<p><strong>好处是够真</strong>，能当训练素材，还能当&quot;裁判&quot;——让新策略在生成的未来里先跑一遍，明显要撞车的就不用浪费真机时间了。</p>
+<p><strong>坏处是慢，而且物理靠&quot;看多了猜&quot;。</strong> 生成的东西经常穿模，就是因为它只在乎&quot;看起来像&quot;，不在乎&quot;会不会真的发生&quot;。</p>
+<h3 id="记成语义像听人描述路况">记成语义：像听人描述路况</h3>
+<p>画面里很多细节根本没法预测（树叶怎么抖、光影怎么晃），那干脆别画，只在&quot;意思&quot;层面预测接下来会发生什么。</p>
+<p>就像闭着眼听人说&quot;前面路口堵了&quot;，你看不见画面，也知道该绕路。Meta 的 V-JEPA 2 走的是这条路，靠看海量视频打底，再用几十小时机器人数据微调，就能做从没练过的抓放任务。</p>
+<p><strong>坏处是它只负责理解世界，不负责动手</strong>，后面还得接一个出动作的模块。</p>
+<h3 id="记成三维场景像给房间拍-3d-照片">记成三维场景：像给房间拍 3D 照片</h3>
+<p>把真实工位扫进电脑，变成一个能任意旋转、任意渲染的三维场景，再放进机器人和物理引擎。</p>
+<p><strong>好处是几何特别准</strong>，视角想换就换，特别适合&quot;先在虚拟车间里练，再搬回真机&quot;。<strong>坏处是它只记录了房间长什么样</strong>，没记录东西被推一下会怎么动。</p>
+<h2 id="四机器人现在怎么用">四、机器人现在怎么用</h2>
+<p>落到真实项目里，基本上是三种用法。</p>
+<p><strong>第一种：边想边动。</strong> 每走一步前，在模型里试几百种动作，挑结果最好的执行，然后重新试。走路、抓取这类连续动作都适合。代价是模型不准就会偏，而且算力得跟上。</p>
+<p><strong>第二种：先看世界，再动手。</strong> 真机采数据太贵——一个人守着，一小时也采不了多少条，摔一次可能几千块。所以先用海量视频让模型&quot;见世面&quot;，或者让它生成大量近似真实的数据，再去训练策略。更省的做法是让它当裁判，先把明显要失败的方案筛掉。</p>
+<p><strong>第三种：把车间搬进电脑。</strong> 把工位扫一遍，在虚拟场景里反复练，练好了再迁回真机。适合抓取、装配这种场景固定的活。换个工位就得重新扫一遍。</p>
+<h2 id="五它们不会互相取代而是分工合作">五、它们不会互相取代，而是分工合作</h2>
+<p>这是我觉得最容易被忽略的一点。</p>
+<p>很多文章喜欢写成&quot;哪种方法更强、哪种要淘汰&quot;，但实际情况更像一个工地：<strong>没有哪一样能单独把活干完。</strong></p>
+<p>用人的角色来类比，一下就清楚了：</p>
+<table>
+	<thead>
+			<tr>
+					<th>世界模型</th>
+					<th>像什么人</th>
+					<th>擅长</th>
+					<th>干不了</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>三维重建</td>
+					<td>相机</td>
+					<td>记得住房间的样子</td>
+					<td>不知道东西怎么动</td>
+			</tr>
+			<tr>
+					<td>视频生成</td>
+					<td>见多识广的顾问</td>
+					<td>想象力丰富、能造素材</td>
+					<td>手笨，做不了精确动作</td>
+			</tr>
+			<tr>
+					<td>一串数字</td>
+					<td>熟练工</td>
+					<td>手快，能反复试</td>
+					<td>只会自己那套，说不清理由</td>
+			</tr>
+			<tr>
+					<td>公式</td>
+					<td>计算器</td>
+					<td>又准又快</td>
+					<td>复杂场景算不了</td>
+			</tr>
+			<tr>
+					<td>语义模型</td>
+					<td>翻译</td>
+					<td>懂意思、抓重点</td>
+					<td>不落地，不给动作</td>
+			</tr>
+	</tbody>
+</table>
+<p>一个操作任务从零到上线，现实里的流程往往是这样拼起来的：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>① 用三维重建把工位扫进电脑          → 有了一个准的场景
+</span></span><span style="display:flex;"><span>② 用视频模型换光照、换材质、加杂物   → 补上真机拍不到的多样性
+</span></span><span style="display:flex;"><span>③ 用&#34;一串数字&#34;的模型在场景里练动作   → 快，摔了不心疼
+</span></span><span style="display:flex;"><span>④ 少量真机数据微调                  → 补仿真和现实的差距
+</span></span><span style="display:flex;"><span>⑤ 上线后，用视频模型当裁判筛新策略   → 省真机时间
+</span></span></code></pre></div><p>每一步都在补上一步的短板：三维重建补了&quot;场景从哪来&quot;，视频模型补了&quot;数据不够多样&quot;，快速模型补了&quot;练得太慢&quot;，真机微调补了&quot;仿真不够真&quot;。</p>
+<p><strong>所以&quot;未来哪种世界模型会赢&quot;这个问题，本身可能就问错了。</strong> 更现实的走向是：它们被组装成一条流水线，各自负责一段。现在已经能看到这种苗头——比如英伟达的 Cosmos 就同时拆出了&quot;生成画面&quot;&ldquo;换风格补数据&quot;&ldquo;判断物理常识&quot;三块，各干各的。也有人想用一个超大模型把这些全包了，但工程上，先拼装、再考虑统一，是更稳的路。</p>
+<h2 id="六为什么机器人这条路格外难">六、为什么机器人这条路格外难</h2>
+<p>只要三条就够说明问题：</p>
+<ol>
+<li><strong>动作是&quot;连续旋钮&rdquo;，不是&quot;选择题&rdquo;。</strong> 语言模型从词表里挑一个词；机器人要同时拧 30 个旋钮，每个还有角度和力气的上限。</li>
+<li><strong>一碰就变。</strong> 推杯子那一瞬间力是突变的，像从冰面突然踩到胶水。所有平滑的数学工具在这里都难受。</li>
+<li><strong>越推越偏。</strong> 闭眼走十步还行，走一百步必撞墙。只能不停用传感器纠正，而这又要求算得够快。</li>
+</ol>
+<p>再加上数据贵（真机采一条要人守着）、没有统一评分标准、错了要赔钱伤人——所以机器人上的世界模型，进展看起来总比聊天机器人慢半拍。</p>
+<h2 id="七它在-ros2-里站在哪">七、它在 ROS2 里站在哪</h2>
+<p>到目前为止，ROS2 里<strong>没有</strong>一个叫&quot;世界模型&quot;的现成包。它不会以单独节点的形式出现，通常藏在三个位置：</p>
+<ol>
+<li><strong>训练阶段的数据工厂</strong>：根本不进系统，只在离线批量生成数据。</li>
+<li><strong>一个控制器</strong>：把学到的模型包成控制器，订阅里程计、发布速度指令，替代 Nav2 里的默认控制器。</li>
+<li><strong>策略节点内部</strong>：对外仍然是一个标准接口（比如&quot;导航到某点&quot;），上层不知道里面藏了个世界模型。</li>
+</ol>
+<p>有个有意思的对照：<strong>Nav2 的代价地图，本身就是一个手写的、很朴素的世界模型。</strong> 它预测&quot;往前开 0.3 米会不会撞&quot;，只是这套逻辑写在 C++ 里、参数写在 yaml 里。所以&quot;给机器人装世界模型&quot;不是从零开始，而是把手写的换成学出来的。</p>
+<h2 id="八看到我们发布了世界模型问四句话">八、看到&quot;我们发布了世界模型&quot;，问四句话</h2>
+<p>这条最实用，能过滤掉大部分宣传：</p>
+<ol>
+<li><strong>能问&quot;如果&quot;吗？</strong> 只能文生视频的，是内容生成，不是机器人世界模型。</li>
+<li><strong>能想多远？</strong> 推 1 秒还准、推 1 分钟就糊，那它只能做短程规划。</li>
+<li><strong>想多快？</strong> 一次推理要 5 秒，就进不了实时控制，只能离线用。</li>
+<li><strong>真的有用吗？</strong> 下游任务涨了多少？有没有和不使用世界模型的版本公平对比？</li>
+</ol>
+<p>四问里有两问答不上来，基本可以判断：这是个演示，还不是能上机器人的系统。</p>
+<h2 id="九最后">九、最后</h2>
+<p>回到开头蒙眼端水的场景：你之所以敢迈步，是因为脑子里有个大致靠谱的预演。机器人也一样——<strong>它能不能干活，取决于它脑子里的那个世界，有多接近真实的世界。</strong></p>
+<p>而这个&quot;世界&quot;没必要是一整块。可以是一台相机、一个顾问、一个熟练工，各管一段，凑起来刚好够用。</p>
+
+
+
+  <blockquote>
+    <p>文中的论文和产品更新很快，具体指标请以官方最新文档为准。</p>
+
+  </blockquote>
+
+        
+      </section>
+
+      
+      <div class="divider"></div>
+      <div class="flex flex-col md:flex-row justify-between gap-4 py-4">
+        
+        <div></div>
+        
+
+        
+        <a role="button" class="btn btn-outline h-12" href="/my-blog/posts/post4/" title="机器人的&#34;我在哪&#34;难题：粒子滤波和卡尔曼滤波在 ROS2 里的分工">
+          <div class="inline-flex flex-col items-end">
+            <span class="text-base-content/60 text-xs font-normal">下一页</span>
+            <span class="max-w-48 truncate">机器人的&#34;我在哪&#34;难题：粒子滤波和卡尔曼滤波在 ROS2 里的分工</span>
+          </div>
+          <ion-icon name="chevron-forward"></ion-icon>
+        </a>
+        
+      </div>
+      
+
+      
+    </article>
+  </div>
+
+  <div
+    x-data="tocHighlighter()"
+    @scroll.window="debouncedScroll"
+    class="hidden lg:flex lg:flex-col lg:items-end"
+  >
+    
+      <nav id="TableOfContents">
+  <ul>
+    <li><a href="#一一个你可能没注意到的事实">一、一个你可能没注意到的事实</a></li>
+    <li><a href="#二它到底在算什么">二、它到底在算什么</a></li>
+    <li><a href="#三五种记法">三、五种&quot;记法&quot;</a>
+      <ul>
+        <li><a href="#记成公式像物理课本">记成公式：像物理课本</a></li>
+        <li><a href="#记成一串数字像给画面写内容摘要">记成一串数字：像给画面写&quot;内容摘要&quot;</a></li>
+        <li><a href="#记成一帧帧画面像拍预告片">记成一帧帧画面：像拍预告片</a></li>
+        <li><a href="#记成语义像听人描述路况">记成语义：像听人描述路况</a></li>
+        <li><a href="#记成三维场景像给房间拍-3d-照片">记成三维场景：像给房间拍 3D 照片</a></li>
+      </ul>
+    </li>
+    <li><a href="#四机器人现在怎么用">四、机器人现在怎么用</a></li>
+    <li><a href="#五它们不会互相取代而是分工合作">五、它们不会互相取代，而是分工合作</a></li>
+    <li><a href="#六为什么机器人这条路格外难">六、为什么机器人这条路格外难</a></li>
+    <li><a href="#七它在-ros2-里站在哪">七、它在 ROS2 里站在哪</a></li>
+    <li><a href="#八看到我们发布了世界模型问四句话">八、看到&quot;我们发布了世界模型&quot;，问四句话</a></li>
+    <li><a href="#九最后">九、最后</a></li>
+  </ul>
+</nav>
+    
+  </div>
+</div>
+
+
+            
+<footer class="flex flex-col md:flex-row justify-between items-center gap-4 px-4 py-12">
+
+  <div>
+  
+  <p>
+    © 2026 翠速小筑
+  </p>
+  
+
+  
+  <p class="text-sm">
+    🌱
+    <span class="text-base-content/60">
+      Powered by <a class="hover:underline" href="https://gohugo.io/" target="_blank">Hugo</a> with theme
+      <a class="hover:underline" href="https://github.com/g1eny0ung/hugo-theme-dream" target="_blank">Dream</a>.</span
+    >
+  </p>
+  
+</div>
+
+  <div
+  x-data="{ icons: [
+    { name: 'sunny', status: 'n' },
+    { name: 'moon', status: 'y' },
+    { name: 'desktop', status: 'auto' }
+  ] }"
+  class="flex items-center gap-2 h-8 px-2 bg-base-100 border border-base-content/30 rounded-full"
+>
+  <template x-for="icon in icons">
+    <div
+      role="button"
+      tabindex="0"
+      :aria-label="'Select ' + icon.name + ' mode'"
+      class="group inline-flex justify-center items-center p-1 rounded-full cursor-pointer hover:bg-primary"
+      :class="$store.darkMode.icon() === icon.name && 'bg-primary'"
+      @click="$store.darkMode.toggle(icon.status)"
+    >
+      <ion-icon
+        :name="`${icon.name}-outline`"
+        class="group-hover:text-primary-content"
+        :class="$store.darkMode.icon() === icon.name && 'text-primary-content'"
+      >
+      </ion-icon>
+    </div>
+  </template>
+</div>
+
+</footer>
+
+          </div>
+        </div>
+        
+        <div class="back" data-nosnippet>
+        
+          <div class="container">
+            
+              <div class="dream-grid dream-grid-about">
+  
+  
+  
+  <div class="w-full md:w-1/2 lg:w-1/3 xl:w-1/4 p-4 dream-column">
+    <article
+      class="card bg-base-100 hover:bg-base-content/10 shadow-xl dark:border dark:border-base-content/30"
+    >
+      <div class="card-body">
+        <div class="card-title">关于</div>
+
+        <div class="prose dark:prose-invert">
+          <p>你好，欢迎来到我的博客 👋</p>
+<p>这里是我记录想法、学习笔记和生活点滴的地方。</p>
+<h2 id="这个博客写些什么">这个博客写些什么</h2>
+<ul>
+<li>技术学习笔记</li>
+<li>项目开发记录</li>
+<li>读书与生活感悟</li>
+</ul>
+<h2 id="联系我">联系我</h2>
+<p>你可以通过页头和页脚的社交链接找到我。</p>
+
+        </div>
+      </div>
+    </article>
+  </div>
+  
+  
+
+  
+
+  
+</div>
+
+            
+
+            
+<footer class="flex flex-col md:flex-row justify-between items-center gap-4 px-4 py-12">
+
+  <div>
+  
+  <p>
+    © 2026 翠速小筑
+  </p>
+  
+
+  
+  <p class="text-sm">
+    🌱
+    <span class="text-base-content/60">
+      Powered by <a class="hover:underline" href="https://gohugo.io/" target="_blank">Hugo</a> with theme
+      <a class="hover:underline" href="https://github.com/g1eny0ung/hugo-theme-dream" target="_blank">Dream</a>.</span
+    >
+  </p>
+  
+</div>
+
+  <div
+  x-data="{ icons: [
+    { name: 'sunny', status: 'n' },
+    { name: 'moon', status: 'y' },
+    { name: 'desktop', status: 'auto' }
+  ] }"
+  class="flex items-center gap-2 h-8 px-2 bg-base-100 border border-base-content/30 rounded-full"
+>
+  <template x-for="icon in icons">
+    <div
+      role="button"
+      tabindex="0"
+      :aria-label="'Select ' + icon.name + ' mode'"
+      class="group inline-flex justify-center items-center p-1 rounded-full cursor-pointer hover:bg-primary"
+      :class="$store.darkMode.icon() === icon.name && 'bg-primary'"
+      @click="$store.darkMode.toggle(icon.status)"
+    >
+      <ion-icon
+        :name="`${icon.name}-outline`"
+        class="group-hover:text-primary-content"
+        :class="$store.darkMode.icon() === icon.name && 'text-primary-content'"
+      >
+      </ion-icon>
+    </div>
+  </template>
+</div>
+
+</footer>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+  <script src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script>
+
+  
+  
+    
+  
+  <script src="/my-blog/js/grid.min.js"></script>
+
+
+
+
+  
+
+<script src="/my-blog/js/main.min.js"></script>
+
+    
+
+
+  <script
+  src="https://cdn.jsdelivr.net/npm/luxon@3.7.2/build/global/luxon.min.js"
+  integrity="sha256-UWxf6lyCvfH7XEcrmq/cqc2m3IBrLBLOnWLC4Pw0gQQ="
+  crossorigin="anonymous"
+></script>
+<script>
+  format()
+
+  function format() {
+    document.querySelectorAll('span[data-format="luxon"]').forEach((el) => {
+      const date = el.textContent
+
+      el.textContent = luxon.DateTime.fromISO(date, { locale: 'zh' }).toFormat(
+        'yyyy年MM月dd日',
+      )
+    })
+  }
+</script>
+
+
+
+
+
+
+
+  
+
+<script src="/my-blog/js/toc.min.js"></script>
+
+
+  
+    <script type="module">
+      import mediumZoom from 'https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/+esm';
+      mediumZoom('#dream-single-post-content img', {
+        background: 'oklch(var(--b1))',
+        margin: 24,
+      })
+    </script>
+  
+
+
+
+
+
+
+    
+
+    
+
+    
+
+    
+
+    <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@8.0.13/dist/ionicons/ionicons.esm.js" integrity="sha256-46Vf2l/aX0tBSf2YXcaYMxF7JVJl30zn8Y9L9zZNXMA=" crossorigin="anonymous"></script>
+  </body>
+</html>
