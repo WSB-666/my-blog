@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">视触觉：用相机感受接触</title>
+  <desc id="desc">物体压向柔软弹性层，内部相机记录形变的概念示意图。</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#082f35"/><stop offset="1" stop-color="#14534b"/></linearGradient>
+    <linearGradient id="gel" x2="0" y2="1"><stop stop-color="#a7f3d0"/><stop offset="1" stop-color="#34d399"/></linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1100" cy="40" r="280" fill="#5eead4" opacity=".05"/>
+  <g font-family="sans-serif">
+    <text x="80" y="100" font-size="23" fill="#99f6e4" letter-spacing="4">机器人感知 · ROS2 学习笔记</text>
+    <text x="80" y="214" font-size="76" font-weight="700" fill="#f0fdfa">视触觉是什么？</text>
+    <text x="84" y="280" font-size="34" fill="#ccfbf1">用相机，看见接触后的变化</text>
+    <g transform="translate(90 350)">
+      <rect x="0" y="58" width="500" height="190" rx="25" fill="#0b252b" stroke="#4b8d85" stroke-width="3"/>
+      <path d="M0 58 H170 Q185 58 200 82 Q250 126 300 82 Q315 58 330 58 H500 V94 H330 Q250 171 170 94 H0 Z" fill="url(#gel)"/>
+      <path d="M204 0 H296 V54 Q250 126 204 54Z" fill="#e2e8f0"/>
+      <path d="M250 125 L194 199 M250 125 L306 199" fill="none" stroke="#5eead4" stroke-width="2" stroke-dasharray="7 6"/>
+      <rect x="209" y="194" width="82" height="39" rx="8" fill="#64748b"/>
+      <circle cx="250" cy="209" r="18" fill="#164e63" stroke="#a5f3fc" stroke-width="3"/>
+      <text x="350" y="37" font-size="22" fill="#e2e8f0">物体</text>
+      <text x="350" y="135" font-size="22" fill="#a7f3d0">柔软弹性层</text>
+      <text x="350" y="218" font-size="22" fill="#a5f3fc">内部相机</text>
+    </g>
+    <text x="690" y="405" font-size="29" fill="#f0fdfa">接触 → 形变 → 图像</text>
+    <text x="690" y="464" font-size="25" fill="#99f6e4">局部形状 · 受力估计 · 滑移线索</text>
+    <text x="690" y="530" font-size="22" fill="#b1d0c9">工作原理 / 优势与局限 / 系统接入</text>
+    <text x="80" y="643" font-size="17" fill="#80aaa2">翠速小筑　·　原理示意，非具体产品结构</text>
+  </g>
+</svg>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>视触觉 on 翠速小筑</title>
+		<link>https://wsb-666.github.io/my-blog/tags/%E8%A7%86%E8%A7%A6%E8%A7%89/</link>
+		<description>Recent content in 视触觉 on 翠速小筑</description>
+		<generator>Hugo</generator>
+		<language>zh-Hans</language>
+		
+		
+		
+		
+			<lastBuildDate>Sat, 21 Nov 2026 15:00:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://wsb-666.github.io/my-blog/tags/%E8%A7%86%E8%A7%A6%E8%A7%89/rss.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>视触觉是什么：让机器人用相机感受接触</title>
+				<link>https://wsb-666.github.io/my-blog/posts/post6/</link>
+				<pubDate>Sat, 21 Nov 2026 15:00:00 +0800</pubDate>
+				<guid>https://wsb-666.github.io/my-blog/posts/post6/</guid>
+				<description>&lt;p&gt;让机械臂夹起一个纸杯，看起来只需要三步：找到杯子，移动夹爪，合拢。&lt;/p&gt;&#xA;&lt;p&gt;但夹爪究竟该用多大力？轻了，杯子往下滑；重了，杯壁被捏瘪。相机能看到杯子的位置，却未必看得清被手指挡住的接触区域，更难直接知道手指施加了多少力。&lt;/p&gt;&#xA;&lt;p&gt;人拿杯子时，手指一直在反馈：碰到了没有、压得重不重、东西是不是要滑走。机器人要把动作做稳，也需要这类信息。&lt;/p&gt;&#xA;&lt;p&gt;沿着这个问题，我们来梳理一下：&lt;strong&gt;视触觉到底是什么，为什么用相机也能“摸”东西，以及它和我们学过的 ROS2 有什么关系。&lt;/strong&gt;&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>
