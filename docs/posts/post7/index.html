@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"
+  x-data
+  :class="$store.darkMode.isDark() ? 'dark' : 'light'"
+  :data-theme="$store.darkMode.theme()">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROS2 导航规划器怎么选：从 NavFn、Smac 到局部控制 | 翠速小筑</title>
+
+    
+  
+    <link href="/my-blog/favicon.svg" rel="icon" type="image/x-icon" />
+  
+
+
+<link rel="canonical" href="https://wsb-666.github.io/my-blog/posts/post7/" />
+
+
+
+<meta name="author" content="WSB-666" />
+<meta name="description" content="路径画得出来，机器人就一定走得过去吗？结合底盘类型与导航场景，梳理 Nav2 常见规划器和控制器的使用选择。" />
+
+
+<meta name="keywords" content="ROS2,Nav2,路径规划,导航">
+
+
+
+<meta name="generator" content="Hugo 0.169.0">
+
+
+<meta property="og:url" content="https://wsb-666.github.io/my-blog/posts/post7/">
+	<meta property="og:site_name" content="翠速小筑">
+	<meta property="og:title" content="ROS2 导航规划器怎么选：从 NavFn、Smac 到局部控制">
+	<meta property="og:description" content="路径画得出来，机器人就一定走得过去吗？结合底盘类型与导航场景，梳理 Nav2 常见规划器和控制器的使用选择。">
+	<meta property="og:locale" content="zh_Hans">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-11-28T12:00:00+08:00">
+		<meta property="article:modified_time" content="2026-11-28T12:00:00+08:00">
+		<meta property="article:tag" content="ROS2">
+		<meta property="article:tag" content="Nav2">
+		<meta property="article:tag" content="路径规划">
+		<meta property="article:tag" content="导航">
+
+
+
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="ROS2 导航规划器怎么选：从 NavFn、Smac 到局部控制">
+	<meta name="twitter:description" content="路径画得出来，机器人就一定走得过去吗？结合底盘类型与导航场景，梳理 Nav2 常见规划器和控制器的使用选择。">
+
+
+
+
+  
+
+<link rel="stylesheet" href="/my-blog/css/output.min.css" />
+
+
+<style>
+
+#dream-global-bg {
+  background-image: url(/my-blog/img/background-storybook-light.webp);
+}
+
+
+
+html.dark #dream-global-bg {
+  background-image: url(/my-blog/img/background-storybook-dark.webp);
+}
+
+</style>
+
+
+
+    
+
+
+<style>
+  pre {
+    padding: 1em;
+    overflow: auto;
+  }
+</style>
+
+
+
+
+
+
+
+
+
+    
+    
+    
+    
+    <link rel="stylesheet" href="/my-blog/css/custom.css?v=88ab32726d17" />
+    
+
+    <script>
+      window.lightTheme = 'emerald'
+      window.darkTheme = 'forest'
+
+      ;(function() {
+        const isDark = ('hugo-theme-dream-is-dark' in localStorage)
+          ? window.localStorage.getItem('hugo-theme-dream-is-dark') === 'y'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches
+        const theme = isDark ? window.darkTheme : window.lightTheme
+
+        document.documentElement.setAttribute('data-theme', theme)
+      })()
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.12/dist/cdn.min.js" integrity="sha256-V7N9fK6aJ9ll/a5K3MhEJF39xAfmVa7oXc//OggDaj8=" crossorigin="anonymous"></script>
+  </head>
+
+  <body x-data="{
+    flip: false,
+  }">
+    
+      <div id="dream-global-bg"></div>
+    
+
+    <a class="skip-link" href="#main-content">跳到正文</a>
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <a class="site-brand" href="/my-blog/"><span class="brand-mark" aria-hidden="true">翠</span><span>翠速小筑<small>学习 · 实践 · 记录</small></span></a>
+    <div class="nav-links">
+      <a href="/my-blog/" >首页</a>
+      <a href="/my-blog/posts/" aria-current="page">文章</a>
+      <a href="/my-blog/tags/" >主题</a>
+      <a href="/my-blog/about/" >关于</a>
+      <button class="theme-toggle" type="button" @click="$store.darkMode.toggle($store.darkMode.isDark() ? 'n' : 'y')" :aria-label="$store.darkMode.isDark() ? '切换浅色模式' : '切换深色模式'" title="切换明暗模式"><span aria-hidden="true">◐</span></button>
+    </div>
+  </nav>
+</header>
+
+
+    <main id="main-content" class="site-main">
+      
+<div class="reading-layout">
+  <div class="reading-spacer">
+    
+  </div>
+
+  <div class="reading-main">
+    <article class="mx-auto prose prose-quoteless dark:prose-invert" id="dream-single-post-main" itemscope itemtype="http://schema.org/Article">
+      
+	<meta itemprop="name" content="ROS2 导航规划器怎么选：从 NavFn、Smac 到局部控制">
+	<meta itemprop="description" content="路径画得出来，机器人就一定走得过去吗？结合底盘类型与导航场景，梳理 Nav2 常见规划器和控制器的使用选择。">
+	<meta itemprop="datePublished" content="2026-11-28T12:00:00+08:00">
+	<meta itemprop="dateModified" content="2026-11-28T12:00:00+08:00">
+	<meta itemprop="wordCount" content="5289">
+	<meta itemprop="keywords" content="ROS2,Nav2,路径规划,导航">
+
+      <header class="article-header"><a class="article-back" href="/my-blog/posts/">← 文章归档</a>
+        <h1 itemprop="headline">ROS2 导航规划器怎么选：从 NavFn、Smac 到局部控制</h1>
+        <p class="text-sm">
+          
+            <span data-format="luxon">2026-11-28T12:00:00&#43;08:00</span>
+          
+
+          | <span>11分钟阅读</span>
+
+          
+        </p>
+
+        
+        <div class="flex justify-between">
+          
+            <div class="flex items-center">
+  
+  <span>@</span>
+  
+
+  <span itemprop="author" itemscope itemtype="https://schema.org/Person">
+  
+    <span itemprop="name">WSB-666</span>
+  
+  </span>
+</div>
+
+          
+
+  
+        </div>
+      </header>
+
+      <section id="dream-single-post-content" itemprop="articleBody">
+        
+          <figure>
+            <img class="z-30" src="/my-blog/img/covers/post7-navigation.svg" alt="ROS2 导航规划器怎么选：从 NavFn、Smac 到局部控制" />
+            
+          </figure>
+        
+
+        <p>学了一段时间 ROS2，接触导航后，我们很容易把注意力放在一个现象上：在 RViz 中点下目标，小车规划出一条线，然后沿着它移动。</p>
+<p>但如果换一台底盘，或者把场景换成狭窄走廊，问题就来了：为什么有的路径转弯很生硬？为什么地图上明明有路，机器人却过不去？又为什么同一条路径，换个控制器以后，实际运动会不一样？</p>
+<p>这周想围绕这些问题，整理一下 <strong>Nav2 中常见规划器的原理、适用场景，以及它们和局部控制器之间的关系</strong>。重点是建立选型思路，方便之后做实验和调参数。</p>
+
+
+
+  <blockquote>
+    <p>本文是基于 Nav2 官方资料整理的学习笔记，未提供实车性能排名。不同 ROS2 发行版的插件、参数和配置写法可能不同，使用时应对照自己的版本。文末附有参考资料。</p>
+
+  </blockquote>
+
+<h2 id="一先分清规划一条路和把这条路走出来">一、先分清：规划一条路，和把这条路走出来</h2>
+<p>在 Nav2 中，规划器和控制器承担不同任务。[1]</p>
+<p><strong>全局规划器</strong>根据起点、目标和全局代价地图计算路径，回答“从这里到那里，该经过哪些位置”。</p>
+<p><strong>局部控制器</strong>结合路径、机器人当前状态和局部环境生成控制指令，回答“接下来应该怎样运动”。一些资料把这部分称为“局部规划”，在 Nav2 中则主要对应 Controller Server 中的插件。</p>
+
+
+<pre class="mermaid">
+  flowchart TD
+    A[目标位姿与机器人当前位置] --&gt; B[全局规划器]
+    C[全局代价地图] --&gt; B
+    B --&gt; D[规划路径]
+    D --&gt; E[局部控制器]
+    F[局部代价地图与机器人状态] --&gt; E
+    E --&gt; G[运动指令]
+    G --&gt; H[底盘执行]
+    H --&gt; F
+</pre>
+
+
+<p>这是一张简化关系图。完整导航还涉及定位、感知、行为树、恢复行为等模块。</p>
+<p>理解这个分工之后，排查问题就有了方向：如果生成的路径本身就不符合底盘能力，应先检查规划阶段；如果路径合理，实际运动却频繁偏离、摇摆，就要继续看控制、定位和底盘执行。</p>
+<h2 id="二选择之前先问机器人三个问题">二、选择之前，先问机器人三个问题</h2>
+<h3 id="1-它能不能原地转向能不能横向移动">1. 它能不能原地转向，能不能横向移动</h3>
+<p>差速底盘通常可以原地转向，但不能直接横移；麦克纳姆轮等全向底盘可以横向移动；阿克曼底盘像汽车一样转弯，受到最小转弯半径限制。[1]</p>
+<p>因此，一条由直线和急转角组成的路线，对圆形差速小车可能还有执行空间，对阿克曼车辆却可能根本无法跟随。<strong>路径在几何上连通，不等于满足机器人的运动约束。</strong></p>
+<h3 id="2-它的外形能不能用圆近似">2. 它的外形能不能用圆近似</h3>
+<p>圆形机器人转动时，平面占据范围不随朝向改变。长方形机器人则不同：中心点通过了门，车身转动时仍可能碰到门框。</p>
+<p>Nav2 官方建议，圆形差速、圆形全向底盘可以从二维栅格规划器入手；对于需要考虑朝向和完整轮廓的底盘，应优先评估相应的可行路径规划器。[1][2]</p>
+<h3 id="3-任务更在意什么">3. 任务更在意什么</h3>
+<p>同样是到达目标，任务诉求可能不同：开放区域希望少绕路，仓库更关注通道通过能力，车辆需要满足转弯约束，人流环境还要考虑局部避障与响应。</p>
+<p>下面按这些差异来理解各类插件，而不是把它们排成一张“谁更先进”的榜单。</p>
+<h2 id="三常见全局规划器分别适合什么情况">三、常见全局规划器，分别适合什么情况</h2>
+<h3 id="navfn理解栅格路径规划的起点">NavFn：理解栅格路径规划的起点</h3>
+<p>NavFn 是基于代价地图的全局规划器，支持 Dijkstra 和 A* 两种扩展方式，通过 <code>use_astar</code> 选择；设为 <code>false</code> 时使用 Dijkstra。[3]</p>
+<p>可以把它理解为：在地图上寻找一条避开障碍、符合代价目标的路线。这里的“代价”不只有距离，地图中的障碍和膨胀区域也会影响结果。</p>
+<p><strong>适用场景</strong>：圆形差速小车、圆形全向底盘，以及建立导航基线的学习实验。[1]</p>
+<p><strong>需要注意</strong>：它不会自动把汽车的最小转弯半径纳入搜索，也不能靠一条二维路径保证长方形车身在窄处转弯可行。换成 A* 扩展，同样不会补上这些运动约束。[1][3]</p>
+<h3 id="smac-2d带代价考量的二维-a">Smac 2D：带代价考量的二维 A*</h3>
+<p>Smac 2D 属于 Smac 系列，实现的是二维 A* 规划，提供代价相关搜索、地图降采样和路径平滑等配置。[4]</p>
+<p><strong>适用场景</strong>：圆形差速、圆形全向机器人，可以用来和 NavFn 比较路径形状、离障距离及计算开销。[1][4]</p>
+<p><strong>需要注意</strong>：Smac 2D 和 Smac Hybrid-A* 是不同插件。名称里同样有 Smac，不代表二维版本会考虑车辆转弯半径。也不能仅凭算法名称判断它在自己的地图上一定更快。</p>
+<h3 id="theta让路径方向不受栅格边限制">Theta*：让路径方向不受栅格边限制</h3>
+<p>普通栅格搜索的相邻扩展受网格连接方向限制。Theta* 利用可见性检查连接路径节点，使路径段可以采用任意角度，而不只沿着栅格边或对角线延伸。[1][5]</p>
+<p><strong>适用场景</strong>：圆形差速或全向机器人，尤其适合在较开阔的地图中观察任意角度路径的特点。[1]</p>
+<p><strong>需要注意</strong>：“任意角度”说的是路径线段的方向，并不意味着转弯曲率满足车辆约束。线段之间仍可能形成底盘难以跟随的转角。[1][5]</p>
+<h3 id="smac-hybrid-a把朝向和转弯约束纳入规划">Smac Hybrid-A*：把朝向和转弯约束纳入规划</h3>
+<p>对于汽车式底盘，只考虑平面位置还不够。Smac Hybrid-A* 在搜索中考虑位置与朝向，并结合运动模型、最小转弯半径及完整轮廓碰撞检查生成路径。[1][6]</p>
+<p>其中，Dubins 模型对应前向运动，Reeds–Shepp 模型允许前进与倒车。是否允许倒车，应当和任务要求、控制器能力以及底盘接口一起考虑。[6]</p>
+<p><strong>适用场景</strong>：阿克曼车辆，以及需要满足相应转弯约束的导航任务。</p>
+<p><strong>需要注意</strong>：最小转弯半径应依据实际车辆确定。参数填得过小，规划器可能生成真实车辆走不出的弯；允许规划倒车，也不代表执行端自然就具备倒车能力。</p>
+<h3 id="smac-state-lattice用可执行的运动片段连接路径">Smac State Lattice：用可执行的运动片段连接路径</h3>
+<p>State Lattice 可以理解为：先准备一组符合底盘运动能力的短运动片段，再在状态空间里搜索这些片段的连接方式。Smac Lattice 支持通过运动基元描述不同底盘的运动。[7]</p>
+<p><strong>适用场景</strong>：非圆形差速底盘、非圆形全向底盘，以及需要匹配特定运动方式的机器人。[2][7]</p>
+<p><strong>需要注意</strong>：运动基元要与实际底盘和使用配置匹配。它为表达运动能力提供了空间，也带来了生成、选择和验证这些运动基元的工作。</p>
+<h3 id="放在一起看">放在一起看</h3>
+<table>
+	<thead>
+			<tr>
+					<th>规划器</th>
+					<th>核心特点</th>
+					<th>优先评估的场景</th>
+					<th>使用时重点检查</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>NavFn</td>
+					<td>Dijkstra / A* 栅格搜索</td>
+					<td>圆形差速、圆形全向，建立基线</td>
+					<td>代价地图与路径可执行性</td>
+			</tr>
+			<tr>
+					<td>Smac 2D</td>
+					<td>带代价考量的二维 A*</td>
+					<td>圆形差速、圆形全向</td>
+					<td>分辨率、代价与平滑效果</td>
+			</tr>
+			<tr>
+					<td>Theta*</td>
+					<td>任意角度路径段</td>
+					<td>圆形底盘、开放区域</td>
+					<td>转角是否能被控制器执行</td>
+			</tr>
+			<tr>
+					<td>Smac Hybrid-A*</td>
+					<td>朝向与车辆转弯约束</td>
+					<td>阿克曼等车辆</td>
+					<td>转弯半径、运动模型、倒车支持</td>
+			</tr>
+			<tr>
+					<td>Smac Lattice</td>
+					<td>基于运动基元搜索</td>
+					<td>非圆形或有特定运动需求的底盘</td>
+					<td>基元与实际底盘是否一致</td>
+			</tr>
+	</tbody>
+</table>
+<p>表格依据官方插件说明与选型指南整理，表示评估方向，不是固定搭配。[1][2][4–7]</p>
+<h2 id="四路径选好以后还要搭配局部控制器">四、路径选好以后，还要搭配局部控制器</h2>
+<p>全局规划器决定的路线，需要控制器去执行。这里挑三种常见方案说明它们的不同。</p>
+<h3 id="dwb采样候选轨迹再评分选择">DWB：采样候选轨迹，再评分选择</h3>
+<p>DWB 基于动态窗口思路生成候选轨迹，再用多个评价项，也就是 critics，衡量障碍、路径、目标等因素，选出对应的控制指令。[8]</p>
+<p>它适合用来学习局部控制中的权衡：更贴近路径、更远离障碍、更快靠近目标，这些要求如何通过评价函数共同影响运动。常见使用对象包括差速和全向底盘。[1][8]</p>
+<p>调试时应同时看速度、加速度限制、轨迹采样和评分权重。出现左右摇摆时，不能只盯着某一个评分参数。</p>
+<h3 id="rpp以路径跟随为主并调节速度">RPP：以路径跟随为主，并调节速度</h3>
+<p>RPP，即 Regulated Pure Pursuit，在 Pure Pursuit 跟踪思路上加入速度调节和碰撞检查，适合希望机器人较准确地跟随既定路径的任务。[9]</p>
+<p>它可以与满足底盘约束的路径规划器配合。遇到障碍时，其碰撞检查和速度调节并不等同于主动搜索一条侧向绕行路线；需要结合重规划等机制处理通行问题。[2][9]</p>
+<p>如果路径包含倒车段，还要检查倒车配置，以及它与原地旋转功能、底盘能力是否兼容。[9]</p>
+<h3 id="mppi预测多条运动轨迹滚动选择控制">MPPI：预测多条运动轨迹，滚动选择控制</h3>
+<p>MPPI，即 Model Predictive Path Integral，属于采样式模型预测控制方法。它在预测时域中评估候选控制序列，并随着机器人状态更新反复计算控制输出。[10]</p>
+<p>它支持差速、全向和阿克曼等运动模型，可以综合路径跟随与局部避障需求。使用时需要匹配运动模型、速度约束、预测时域、采样规模和代价项，同时关注计算是否满足控制周期。[10]</p>
+<p>这里也要区分：<strong>根据局部障碍调整轨迹，不等于自动预测行人的未来行为。</strong> 实际效果仍取决于感知、地图更新、模型和控制配置。</p>
+<table>
+	<thead>
+			<tr>
+					<th>控制器</th>
+					<th>主要思路</th>
+					<th>适合重点研究什么</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>DWB</td>
+					<td>候选轨迹采样与评分</td>
+					<td>局部避障、评价项及参数权衡</td>
+			</tr>
+			<tr>
+					<td>RPP</td>
+					<td>几何路径跟随与速度调节</td>
+					<td>已有路径的跟踪效果</td>
+			</tr>
+			<tr>
+					<td>MPPI</td>
+					<td>采样式模型预测控制</td>
+					<td>运动模型、多目标代价与局部轨迹选择</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="五回到具体场景该怎么开始选">五、回到具体场景，该怎么开始选</h2>
+<p>下面是根据前述特点整理的实验起点，最终仍应通过自己的底盘与地图验证。</p>
+<p><strong>圆形差速教学小车</strong>：可以先用 NavFn 或 Smac 2D 建立基线，再固定控制器比较规划路径。如果想研究局部轨迹评分，进一步看 DWB；如果想单独观察路径跟随，可以评估 RPP。</p>
+<p><strong>麦克纳姆轮等全向底盘</strong>：除了全局路径，更要确认控制器和底盘接口确实启用了横向运动。可从二维规划器搭配 DWB 或 MPPI 的全向配置开始评估。</p>
+<p><strong>长方形仓储机器人、窄门和窄通道</strong>：优先考虑完整轮廓及朝向对通行的影响，评估匹配底盘的 Smac Lattice。仅把机器人中心规划过去，还不足以说明车身能通过。</p>
+<p><strong>阿克曼小车</strong>：优先评估 Smac Hybrid-A*，并配合支持对应运动方式的控制器，例如 RPP 或 MPPI。规划器、控制器和实际车辆的转弯及倒车能力要一致。</p>
+<p><strong>有移动障碍的室内场景</strong>：在底盘适配的基础上，再评估 DWB 或 MPPI 的局部响应、感知延迟和重规划机制。不要仅凭一次绕障成功就认定整套系统已经稳定。</p>
+<h2 id="六在-nav2-中怎么切换规划器">六、在 Nav2 中，怎么切换规划器</h2>
+<p>Nav2 使用插件机制，可以在 Planner Server 中加载多个规划器。[1] 下面只展示配置结构，不是一份完整的机器人导航参数文件：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#f92672">planner_server</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">ros__parameters</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">planner_plugins</span>: [<span style="color:#e6db74">&#34;GridBased&#34;</span>, <span style="color:#e6db74">&#34;Smac2D&#34;</span>]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">GridBased</span>:
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">plugin</span>: <span style="color:#e6db74">&#34;nav2_navfn_planner::NavfnPlanner&#34;</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">use_astar</span>: <span style="color:#66d9ef">false</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">allow_unknown</span>: <span style="color:#66d9ef">false</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">tolerance</span>: <span style="color:#ae81ff">0.2</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">Smac2D</span>:
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">plugin</span>: <span style="color:#e6db74">&#34;nav2_smac_planner::SmacPlanner2D&#34;</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">allow_unknown</span>: <span style="color:#66d9ef">false</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">tolerance</span>: <span style="color:#ae81ff">0.2</span>
+</span></span></code></pre></div><p>这里，<code>GridBased</code> 和 <code>Smac2D</code> 是自己定义的插件 ID，<code>plugin</code> 才是实际加载的插件类型。<code>GridBased</code> 这个名字本身并不代表某一种固定算法。</p>
+<p><strong>加载两个插件，也不会自动轮流使用它们。</strong> 发起路径规划请求时，需要通过 <code>planner_id</code> 指定插件，或者在行为树中配置相应选择机制。[1]</p>
+<p>这个例子采用较新配置中的 <code>::</code> 类型写法。Humble 等较早版本的部分插件配置使用 <code>/</code> 写法，应对照对应发行版的文档和示例确认，不能机械地复制整段参数。[3]</p>
+<p>两处 <code>0.2</code> 是实验示例的目标容差，不是推荐的通用值；它也不等同于控制器判断“已经到达目标”的阈值。为便于在已知地图中比较，例子关闭了未知区域规划；探索任务需要重新评估这个设置。</p>
+<h2 id="七比换算法更值得先检查的几件事">七、比换算法更值得先检查的几件事</h2>
+<h3 id="代价地图是否表达了真实环境">代价地图是否表达了真实环境</h3>
+<p>全局规划器依据代价地图工作。障碍没有进入地图，或未知区域策略与任务不符，规划结果就可能偏离预期。</p>
+<p>膨胀层也不只是画出一圈禁止靠近的边界。合理的连续代价梯度，有助于代价感知规划器偏向离障碍更远的空间。路径贴墙时，应检查膨胀半径、代价衰减及地图分辨率的共同作用。[2]</p>
+<h3 id="机器人尺寸和运动参数是否可信">机器人尺寸和运动参数是否可信</h3>
+<p>检查 footprint 或半径是否符合车身实际尺寸，再核对速度、加速度和转弯半径。规划器使用的机器人模型，与真实执行能力之间有多大差距，往往直接影响结果。</p>
+<h3 id="定位tf-和执行反馈是否正常">定位、TF 和执行反馈是否正常</h3>
+<p>如果机器人位置在地图中跳动，或里程计、TF 时间关系不合理，规划和控制都会受到影响。排查时可以同时观察地图中的车身位置、局部障碍、路径与实际运动，而不是只看某一条轨迹。</p>
+<h3 id="规划周期和控制周期有没有混淆">规划周期和控制周期有没有混淆</h3>
+<p>全局重规划与局部控制承担不同任务，参数作用也不同。例如 <code>expected_planner_frequency</code> 用于监测规划频率是否符合预期，并不直接设置行为树发起规划请求的频率。要改变重规划节奏，还要检查导航任务和行为树配置。[11]</p>
+<h2 id="八这周可以做一个怎样的对比实验">八、这周可以做一个怎样的对比实验</h2>
+<p>为了让这篇学习笔记继续变成实践，可以先把范围缩小到一台圆形差速仿真小车。</p>
+<p>第一轮固定地图、起终点、机器人尺寸、代价地图和控制器，只切换 NavFn、Smac 2D 与 Theta*，观察<strong>生成路径</strong>的差异。设置开放区域、直角走廊、障碍间通道三类场景，每类重复多次，并记录失败情况。</p>
+<p>第二轮固定规划器和其他条件，再比较控制器，观察<strong>实际执行</strong>的差异。这样更容易分辨变化来自规划路径，还是来自跟踪方式。</p>
+<table>
+	<thead>
+			<tr>
+					<th>观察指标</th>
+					<th>需要记录什么</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>规划成功率</td>
+					<td>同一条件下，多次请求是否成功</td>
+			</tr>
+			<tr>
+					<td>规划耗时</td>
+					<td>多次统计，包含较慢情况与失败</td>
+			</tr>
+			<tr>
+					<td>路径长度与形状</td>
+					<td>路程、转折、路径与障碍的间距</td>
+			</tr>
+			<tr>
+					<td>导航完成情况</td>
+					<td>到达次数、完成时间、恢复行为次数</td>
+			</tr>
+			<tr>
+					<td>实际运动</td>
+					<td>停顿、反复转向、跟踪偏差</td>
+			</tr>
+			<tr>
+					<td>计算开销</td>
+					<td>CPU 使用情况，控制是否按期运行</td>
+			</tr>
+	</tbody>
+</table>
+<p>如果比较离障距离，应明确测量的是路径中心线还是机器人轮廓到障碍的距离。只测中心线，容易忽略不同尺寸和朝向带来的影响。</p>
+<p>可以用 <code>rosbag2</code> 记录实际系统中的路径、定位、里程计、障碍观测和运动指令，方便回看问题；具体话题名称和消息类型，以当前系统为准。静态地图上的一次成功结果，也不能直接推到拥挤的人流环境。</p>
+<p>目前这部分是一份实验计划，后续有了数据，再补上截图、统计表和问题分析，会比先写一个“最佳规划器”结论更有价值。</p>
+<h2 id="九我目前对规划器选择的理解">九、我目前对规划器选择的理解</h2>
+<p>学 Nav2 时，算法名字当然要认识，但更应该先把问题说清楚：机器人怎样运动、车身占据多大空间、环境有什么约束，以及任务更在意什么。</p>
+<p>圆形教学小车，可以从二维规划器建立基线；汽车式底盘，需要把转弯约束放进规划；非圆形机器人在狭窄空间运动时，要认真考虑朝向与轮廓。路径生成之后，还需要合适的控制器、可靠的定位和底盘执行来完成导航。</p>
+<p>对已经学过节点、话题、TF 和参数配置的我们来说，这个选题正好能把这些知识串起来：不只让小车在 RViz 里画出一条线，还要理解这条线为什么这样规划，以及机器人怎样把它走出来。</p>
+<h2 id="参考资料">参考资料</h2>
+<p>以下为 Nav2 官方文档，查阅于 2026 年 11 月 28 日。链接指向 Rolling 文档，实际配置时请切换到自己的 ROS2 发行版。</p>
+<ol>
+<li><a href="https://docs.nav2.org/rolling/configuration_and_development/first_time_robot_setup_guide/navigation_plugins/setup_navigation_plugins/" target="_blank">Setting Up Navigation Plugins：规划器与控制器的分工和选择</a></li>
+<li><a href="https://docs.nav2.org/rolling/configuration_and_development/tuning_guide/" target="_blank">Tuning Guide：膨胀层、机器人轮廓与插件选型</a></li>
+<li><a href="https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/planners_plugins/configuring_navfn/" target="_blank">NavFn Planner 配置</a></li>
+<li><a href="https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/planners_plugins/smac/smac_2d/configuring_smac_2d/" target="_blank">Smac 2D Planner 配置</a></li>
+<li><a href="https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/planners_plugins/thetastar/configuring_thetastar/" target="_blank">Theta Star Planner 配置</a></li>
+<li><a href="https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/planners_plugins/smac/smac_hybrid/configuring_smac_hybrid/" target="_blank">Smac Hybrid-A* Planner 配置</a></li>
+<li><a href="https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/planners_plugins/smac/smac_lattice/configuring_smac_lattice/" target="_blank">Smac State Lattice Planner 配置</a></li>
+<li><a href="https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/controller_plugins/dwb_controller/" target="_blank">DWB Controller 配置</a></li>
+<li><a href="https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/controller_plugins/configuring_regulated_pp/" target="_blank">Regulated Pure Pursuit 配置</a></li>
+<li><a href="https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/controller_plugins/mppi_controller/configuring_mppic/" target="_blank">MPPI Controller 配置</a></li>
+<li><a href="https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/configuring_planner_server/" target="_blank">Planner Server 配置</a></li>
+</ol>
+
+        
+      </section>
+
+      
+      <div class="divider"></div>
+      <div class="flex flex-col md:flex-row justify-between gap-4 py-4">
+        
+        <div></div>
+        
+
+        
+        <a role="button" class="btn btn-outline h-12" href="/my-blog/posts/post6/" title="视触觉是什么：让机器人用相机感受接触">
+          <div class="inline-flex flex-col items-end">
+            <span class="text-base-content/60 text-xs font-normal">下一页</span>
+            <span class="max-w-48 truncate">视触觉是什么：让机器人用相机感受接触</span>
+          </div>
+          <ion-icon name="chevron-forward"></ion-icon>
+        </a>
+        
+      </div>
+      
+
+      
+    </article>
+  </div>
+
+  <div
+    x-data="tocHighlighter()"
+    @scroll.window="debouncedScroll"
+    class="reading-toc"
+  >
+    
+      <nav id="TableOfContents">
+  <ul>
+    <li><a href="#一先分清规划一条路和把这条路走出来">一、先分清：规划一条路，和把这条路走出来</a></li>
+    <li><a href="#二选择之前先问机器人三个问题">二、选择之前，先问机器人三个问题</a>
+      <ul>
+        <li><a href="#1-它能不能原地转向能不能横向移动">1. 它能不能原地转向，能不能横向移动</a></li>
+        <li><a href="#2-它的外形能不能用圆近似">2. 它的外形能不能用圆近似</a></li>
+        <li><a href="#3-任务更在意什么">3. 任务更在意什么</a></li>
+      </ul>
+    </li>
+    <li><a href="#三常见全局规划器分别适合什么情况">三、常见全局规划器，分别适合什么情况</a>
+      <ul>
+        <li><a href="#navfn理解栅格路径规划的起点">NavFn：理解栅格路径规划的起点</a></li>
+        <li><a href="#smac-2d带代价考量的二维-a">Smac 2D：带代价考量的二维 A*</a></li>
+        <li><a href="#theta让路径方向不受栅格边限制">Theta*：让路径方向不受栅格边限制</a></li>
+        <li><a href="#smac-hybrid-a把朝向和转弯约束纳入规划">Smac Hybrid-A*：把朝向和转弯约束纳入规划</a></li>
+        <li><a href="#smac-state-lattice用可执行的运动片段连接路径">Smac State Lattice：用可执行的运动片段连接路径</a></li>
+        <li><a href="#放在一起看">放在一起看</a></li>
+      </ul>
+    </li>
+    <li><a href="#四路径选好以后还要搭配局部控制器">四、路径选好以后，还要搭配局部控制器</a>
+      <ul>
+        <li><a href="#dwb采样候选轨迹再评分选择">DWB：采样候选轨迹，再评分选择</a></li>
+        <li><a href="#rpp以路径跟随为主并调节速度">RPP：以路径跟随为主，并调节速度</a></li>
+        <li><a href="#mppi预测多条运动轨迹滚动选择控制">MPPI：预测多条运动轨迹，滚动选择控制</a></li>
+      </ul>
+    </li>
+    <li><a href="#五回到具体场景该怎么开始选">五、回到具体场景，该怎么开始选</a></li>
+    <li><a href="#六在-nav2-中怎么切换规划器">六、在 Nav2 中，怎么切换规划器</a></li>
+    <li><a href="#七比换算法更值得先检查的几件事">七、比换算法更值得先检查的几件事</a>
+      <ul>
+        <li><a href="#代价地图是否表达了真实环境">代价地图是否表达了真实环境</a></li>
+        <li><a href="#机器人尺寸和运动参数是否可信">机器人尺寸和运动参数是否可信</a></li>
+        <li><a href="#定位tf-和执行反馈是否正常">定位、TF 和执行反馈是否正常</a></li>
+        <li><a href="#规划周期和控制周期有没有混淆">规划周期和控制周期有没有混淆</a></li>
+      </ul>
+    </li>
+    <li><a href="#八这周可以做一个怎样的对比实验">八、这周可以做一个怎样的对比实验</a></li>
+    <li><a href="#九我目前对规划器选择的理解">九、我目前对规划器选择的理解</a></li>
+    <li><a href="#参考资料">参考资料</a></li>
+  </ul>
+</nav>
+    
+  </div>
+</div>
+
+    </main>
+    <footer class="site-footer"><div><a href="/my-blog/">翠速小筑</a><span>把每一次踩坑，都留成路标。</span></div><div><span>© 2026 WSB-666</span><a href="/my-blog/about/">关于</a><a href="/my-blog/rss.xml">RSS 订阅 ↗</a><a href="https://gohugo.io/">Hugo</a></div></footer>
+
+
+    
+<script src="/my-blog/js/main.min.js"></script>
+<script>document.addEventListener('alpine:initialized',()=>{const s=Alpine.store('darkMode');s.changeSyntaxHighlightingTheme=function(){if(!window.customSyntaxHighlighting)return;const link=document.querySelector('link[data-custom-syntax-highlighting]');if(link)link.href=this.isDark()?window.customSyntaxHighlighting.dark:window.customSyntaxHighlighting.light;};});</script>
+
+    
+
+
+  <script
+  src="https://cdn.jsdelivr.net/npm/luxon@3.7.2/build/global/luxon.min.js"
+  integrity="sha256-UWxf6lyCvfH7XEcrmq/cqc2m3IBrLBLOnWLC4Pw0gQQ="
+  crossorigin="anonymous"
+></script>
+<script>
+  format()
+
+  function format() {
+    document.querySelectorAll('span[data-format="luxon"]').forEach((el) => {
+      const date = el.textContent
+
+      el.textContent = luxon.DateTime.fromISO(date, { locale: 'zh' }).toFormat(
+        'yyyy年MM月dd日',
+      )
+    })
+  }
+</script>
+
+
+
+
+
+
+
+  
+
+<script src="/my-blog/js/toc.min.js"></script>
+
+
+  
+    <script type="module">
+      import mediumZoom from 'https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/+esm';
+      mediumZoom('#dream-single-post-content img', {
+        background: 'oklch(var(--b1))',
+        margin: 24,
+      })
+    </script>
+  
+
+
+
+
+
+
+    
+      <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.16.0/dist/mermaid.esm.min.mjs';
+
+        mermaid.initialize({ startOnLoad: false });
+        await mermaid.run({ querySelector: '.mermaid' });
+
+        document.querySelectorAll('.mermaid-panzoom').forEach((container) => {
+          const mermaid = container.firstElementChild;
+          const diagram = mermaid.querySelector('svg');
+          const panzoom = window.Panzoom(diagram, { maxScale: 5 });
+          const resetButton = container.querySelector('.mermaid-panzoom-reset');
+
+          mermaid.addEventListener('wheel', panzoom.zoomWithWheel);
+          resetButton.addEventListener('click', () => panzoom.reset());
+        });
+      </script>
+      <script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.6.2/dist/panzoom.min.js" integrity="sha256-PONU73tJPvtipNSsqvhvotYCfrYphXpOFEBB3hoRLB4=" crossorigin="anonymous"></script>
+    
+
+    
+
+    
+
+    
+
+    <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@8.0.13/dist/ionicons/ionicons.esm.js" integrity="sha256-46Vf2l/aX0tBSf2YXcaYMxF7JVJl30zn8Y9L9zZNXMA=" crossorigin="anonymous"></script>
+  </body>
+</html>

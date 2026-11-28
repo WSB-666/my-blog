@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Sat, 21 Nov 2026 15:00:00 +0800</lastBuildDate>
+			<lastBuildDate>Sat, 28 Nov 2026 12:00:00 +0800</lastBuildDate>
 		
 			<atom:link href="https://wsb-666.github.io/my-blog/rss.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>ROS2 导航规划器怎么选：从 NavFn、Smac 到局部控制</title>
+				<link>https://wsb-666.github.io/my-blog/posts/post7/</link>
+				<pubDate>Sat, 28 Nov 2026 12:00:00 +0800</pubDate>
+				<guid>https://wsb-666.github.io/my-blog/posts/post7/</guid>
+				<description>&lt;p&gt;学了一段时间 ROS2，接触导航后，我们很容易把注意力放在一个现象上：在 RViz 中点下目标，小车规划出一条线，然后沿着它移动。&lt;/p&gt;&#xA;&lt;p&gt;但如果换一台底盘，或者把场景换成狭窄走廊，问题就来了：为什么有的路径转弯很生硬？为什么地图上明明有路，机器人却过不去？又为什么同一条路径，换个控制器以后，实际运动会不一样？&lt;/p&gt;&#xA;&lt;p&gt;这周想围绕这些问题，整理一下 &lt;strong&gt;Nav2 中常见规划器的原理、适用场景，以及它们和局部控制器之间的关系&lt;/strong&gt;。重点是建立选型思路，方便之后做实验和调参数。&lt;/p&gt;&#xA;&#xA;&#xA;&#xA;  &lt;blockquote&gt;&#xA;    &lt;p&gt;本文是基于 Nav2 官方资料整理的学习笔记，未提供实车性能排名。不同 ROS2 发行版的插件、参数和配置写法可能不同，使用时应对照自己的版本。文末附有参考资料。&lt;/p&gt;&#xA;&#xA;  &lt;/blockquote&gt;</description>
+			</item>
 			<item>
 				<title>视触觉是什么：让机器人用相机感受接触</title>
 				<link>https://wsb-666.github.io/my-blog/posts/post6/</link>
@@ -61,6 +68,13 @@
 				<pubDate>Mon, 14 Sep 2026 20:00:00 +0800</pubDate>
 				<guid>https://wsb-666.github.io/my-blog/posts/hello-world/</guid>
 				<description>&lt;blockquote&gt;&#xA;    &lt;p&gt;这是一篇&lt;strong&gt;示例文章&lt;/strong&gt;，用来演示文章格式。欢迎随时编辑或删除它，然后开始写你自己的内容！&lt;/p&gt;&#xA;&#xA;  &lt;/blockquote&gt;</description>
+			</item>
+			<item>
+				<title>关于翠速小筑</title>
+				<link>https://wsb-666.github.io/my-blog/about/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>https://wsb-666.github.io/my-blog/about/</guid>
+				<description>&lt;p&gt;你好，欢迎来到翠速小筑。&lt;/p&gt;&#xA;&lt;p&gt;这里是我记录技术学习、项目实践和日常思考的地方。把每一次踩坑，都留成路标。&lt;/p&gt;&#xA;&lt;h2 id=&#34;这里写些什么&#34;&gt;这里写些什么&lt;/h2&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;strong&gt;ROS2 与机器人&lt;/strong&gt;：从坐标变换、建模仿真到感知与控制，记录原理和实践。&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;编程与基础知识&lt;/strong&gt;：把学习中遇到的问题拆开，写成以后还能看懂的笔记。&lt;/li&gt;&#xA;&lt;li&gt;&lt;strong&gt;新的探索&lt;/strong&gt;：关注具身智能等方向，整理值得继续研究的问题。&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;关于这些记录&#34;&gt;关于这些记录&lt;/h2&gt;&#xA;&lt;p&gt;文章会随着学习和实践不断补充。希望这里既是自己的知识存档，也能给正在学习相同内容的人提供一点参考。&lt;/p&gt;</description>
 			</item>
 	</channel>
 </rss>

@@ -1,0 +1,1 @@
+{{ define "title" }}主题索引{{ end }}{{ define "main" }}<section class="archive-page"><p class="eyebrow">EXPLORE BY TOPIC</p><h1>主题索引</h1><p class="page-description">沿着一个感兴趣的问题，继续读下去。</p><div class="topic-directory">{{ range .Data.Terms.ByCount }}<a href="{{ .Page.RelPermalink }}"><span>{{ .Page.Title }}</span><small>{{ .Count }} 篇文章 ↗</small></a>{{ end }}</div></section>{{ end }}

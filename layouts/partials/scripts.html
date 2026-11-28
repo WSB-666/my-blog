@@ -1,0 +1,3 @@
+{{ $mainJs := resources.Get "js/main.js" | minify }}
+<script src="{{ $mainJs.RelPermalink }}"></script>
+<script>document.addEventListener('alpine:initialized',()=>{const s=Alpine.store('darkMode');s.changeSyntaxHighlightingTheme=function(){if(!window.customSyntaxHighlighting)return;const link=document.querySelector('link[data-custom-syntax-highlighting]');if(link)link.href=this.isDark()?window.customSyntaxHighlighting.dark:window.customSyntaxHighlighting.light;};});</script>
