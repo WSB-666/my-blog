@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Sat, 28 Nov 2026 12:00:00 +0800</lastBuildDate>
+			<lastBuildDate>Sun, 06 Dec 2026 12:00:00 +0800</lastBuildDate>
 		
 			<atom:link href="https://wsb-666.github.io/my-blog/tags/%E5%AF%BC%E8%88%AA/rss.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>导航之前先建图：Gmapping、Cartographer 和 SLAM Toolbox 怎么选</title>
+				<link>https://wsb-666.github.io/my-blog/posts/post8/</link>
+				<pubDate>Sun, 06 Dec 2026 12:00:00 +0800</pubDate>
+				<guid>https://wsb-666.github.io/my-blog/posts/post8/</guid>
+				<description>&lt;p&gt;&lt;a href=&#34;https://wsb-666.github.io/my-blog/posts/post7/&#34;&gt;上周整理 Nav2 规划器&lt;/a&gt;时，我遇到一个很自然的问题：规划器需要依据地图找路，那么地图又是怎么来的？&lt;/p&gt;&#xA;&lt;p&gt;这周在 MicroROS V2 的厂家代码里，我看到了三个建图入口：&lt;code&gt;gmapping.launch.py&lt;/code&gt;、&lt;code&gt;cartographer.launch.py&lt;/code&gt; 和 &lt;code&gt;slam_toolbox.launch.py&lt;/code&gt;。它们都能在 RViz 里显示地图，但背后的工作方式并不一样。&lt;/p&gt;&#xA;&lt;p&gt;正好，项目里也保存了 12 月 4 日同一台小车的三种实车建图结果。这篇就沿着“地图怎样生成、三种方法有什么区别、实际使用该看什么”来整理，也把建图和后续导航接起来。&lt;/p&gt;&#xA;&#xA;&#xA;&#xA;  &lt;blockquote&gt;&#xA;    &lt;p&gt;本文结合本机厂家源码、实车配置与已保存的实验记录编写。三个入口是这份厂家工程提供的方案，不代表 ROS 2 只有这三种建图方法。实车对比使用的路线和参数并不完全一致，下面的观察不作为通用性能排名。&lt;/p&gt;&#xA;&#xA;  &lt;/blockquote&gt;</description>
+			</item>
 			<item>
 				<title>ROS2 导航规划器怎么选：从 NavFn、Smac 到局部控制</title>
 				<link>https://wsb-666.github.io/my-blog/posts/post7/</link>

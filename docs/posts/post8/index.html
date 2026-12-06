@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"
+  x-data
+  :class="$store.darkMode.isDark() ? 'dark' : 'light'"
+  :data-theme="$store.darkMode.theme()">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导航之前先建图：Gmapping、Cartographer 和 SLAM Toolbox 怎么选 | 翠速小筑</title>
+
+    
+  
+    <link href="/my-blog/favicon.svg" rel="icon" type="image/x-icon" />
+  
+
+
+<link rel="canonical" href="https://wsb-666.github.io/my-blog/posts/post8/" />
+
+
+
+<meta name="author" content="WSB-666" />
+<meta name="description" content="从 MicroROS V2 的三个建图入口出发，结合实车地图，理解粒子滤波、子地图与位姿图，以及建图如何接上 Nav2 导航。" />
+
+
+<meta name="keywords" content="ROS2,SLAM,建图,导航">
+
+
+
+<meta name="generator" content="Hugo 0.169.0">
+
+
+<meta property="og:url" content="https://wsb-666.github.io/my-blog/posts/post8/">
+	<meta property="og:site_name" content="翠速小筑">
+	<meta property="og:title" content="导航之前先建图：Gmapping、Cartographer 和 SLAM Toolbox 怎么选">
+	<meta property="og:description" content="从 MicroROS V2 的三个建图入口出发，结合实车地图，理解粒子滤波、子地图与位姿图，以及建图如何接上 Nav2 导航。">
+	<meta property="og:locale" content="zh_Hans">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-12-06T12:00:00+08:00">
+		<meta property="article:modified_time" content="2026-12-06T12:00:00+08:00">
+		<meta property="article:tag" content="ROS2">
+		<meta property="article:tag" content="SLAM">
+		<meta property="article:tag" content="建图">
+		<meta property="article:tag" content="导航">
+
+
+
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="导航之前先建图：Gmapping、Cartographer 和 SLAM Toolbox 怎么选">
+	<meta name="twitter:description" content="从 MicroROS V2 的三个建图入口出发，结合实车地图，理解粒子滤波、子地图与位姿图，以及建图如何接上 Nav2 导航。">
+
+
+
+
+  
+
+<link rel="stylesheet" href="/my-blog/css/output.min.css" />
+
+
+<style>
+
+#dream-global-bg {
+  background-image: url(/my-blog/img/background-storybook-light.webp);
+}
+
+
+
+html.dark #dream-global-bg {
+  background-image: url(/my-blog/img/background-storybook-dark.webp);
+}
+
+</style>
+
+
+
+    
+
+
+<style>
+  pre {
+    padding: 1em;
+    overflow: auto;
+  }
+</style>
+
+
+
+
+
+
+
+
+
+    
+    
+    
+    
+    <link rel="stylesheet" href="/my-blog/css/custom.css?v=88ab32726d17" />
+    
+
+    <script>
+      window.lightTheme = 'emerald'
+      window.darkTheme = 'forest'
+
+      ;(function() {
+        const isDark = ('hugo-theme-dream-is-dark' in localStorage)
+          ? window.localStorage.getItem('hugo-theme-dream-is-dark') === 'y'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches
+        const theme = isDark ? window.darkTheme : window.lightTheme
+
+        document.documentElement.setAttribute('data-theme', theme)
+      })()
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.12/dist/cdn.min.js" integrity="sha256-V7N9fK6aJ9ll/a5K3MhEJF39xAfmVa7oXc//OggDaj8=" crossorigin="anonymous"></script>
+  </head>
+
+  <body x-data="{
+    flip: false,
+  }">
+    
+      <div id="dream-global-bg"></div>
+    
+
+    <a class="skip-link" href="#main-content">跳到正文</a>
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <a class="site-brand" href="/my-blog/"><span class="brand-mark" aria-hidden="true">翠</span><span>翠速小筑<small>学习 · 实践 · 记录</small></span></a>
+    <div class="nav-links">
+      <a href="/my-blog/" >首页</a>
+      <a href="/my-blog/posts/" aria-current="page">文章</a>
+      <a href="/my-blog/tags/" >主题</a>
+      <a href="/my-blog/about/" >关于</a>
+      <button class="theme-toggle" type="button" @click="$store.darkMode.toggle($store.darkMode.isDark() ? 'n' : 'y')" :aria-label="$store.darkMode.isDark() ? '切换浅色模式' : '切换深色模式'" title="切换明暗模式"><span aria-hidden="true">◐</span></button>
+    </div>
+  </nav>
+</header>
+
+
+    <main id="main-content" class="site-main">
+      
+<div class="reading-layout">
+  <div class="reading-spacer">
+    
+  </div>
+
+  <div class="reading-main">
+    <article class="mx-auto prose prose-quoteless dark:prose-invert" id="dream-single-post-main" itemscope itemtype="http://schema.org/Article">
+      
+	<meta itemprop="name" content="导航之前先建图：Gmapping、Cartographer 和 SLAM Toolbox 怎么选">
+	<meta itemprop="description" content="从 MicroROS V2 的三个建图入口出发，结合实车地图，理解粒子滤波、子地图与位姿图，以及建图如何接上 Nav2 导航。">
+	<meta itemprop="datePublished" content="2026-12-06T12:00:00+08:00">
+	<meta itemprop="dateModified" content="2026-12-06T12:00:00+08:00">
+	<meta itemprop="wordCount" content="4976">
+	<meta itemprop="keywords" content="ROS2,SLAM,建图,导航">
+
+      <header class="article-header"><a class="article-back" href="/my-blog/posts/">← 文章归档</a>
+        <h1 itemprop="headline">导航之前先建图：Gmapping、Cartographer 和 SLAM Toolbox 怎么选</h1>
+        <p class="text-sm">
+          
+            <span data-format="luxon">2026-12-06T12:00:00&#43;08:00</span>
+          
+
+          | <span>10分钟阅读</span>
+
+          
+        </p>
+
+        
+        <div class="flex justify-between">
+          
+            <div class="flex items-center">
+  
+  <span>@</span>
+  
+
+  <span itemprop="author" itemscope itemtype="https://schema.org/Person">
+  
+    <span itemprop="name">WSB-666</span>
+  
+  </span>
+</div>
+
+          
+
+  
+        </div>
+      </header>
+
+      <section id="dream-single-post-content" itemprop="articleBody">
+        
+          <figure>
+            <img class="z-30" src="/my-blog/img/covers/post8-mapping.svg" alt="导航之前先建图：Gmapping、Cartographer 和 SLAM Toolbox 怎么选" />
+            
+          </figure>
+        
+
+        <p><a href="/my-blog/posts/post7/">上周整理 Nav2 规划器</a>时，我遇到一个很自然的问题：规划器需要依据地图找路，那么地图又是怎么来的？</p>
+<p>这周在 MicroROS V2 的厂家代码里，我看到了三个建图入口：<code>gmapping.launch.py</code>、<code>cartographer.launch.py</code> 和 <code>slam_toolbox.launch.py</code>。它们都能在 RViz 里显示地图，但背后的工作方式并不一样。</p>
+<p>正好，项目里也保存了 12 月 4 日同一台小车的三种实车建图结果。这篇就沿着“地图怎样生成、三种方法有什么区别、实际使用该看什么”来整理，也把建图和后续导航接起来。</p>
+
+
+
+  <blockquote>
+    <p>本文结合本机厂家源码、实车配置与已保存的实验记录编写。三个入口是这份厂家工程提供的方案，不代表 ROS 2 只有这三种建图方法。实车对比使用的路线和参数并不完全一致，下面的观察不作为通用性能排名。</p>
+
+  </blockquote>
+
+<h2 id="一为什么建图还要同时估计自己的位置">一、为什么建图还要同时估计自己的位置</h2>
+<p>二维激光雷达一圈一圈地扫描周围，给出不同方向上的距离。但一帧扫描只表达“这些表面相对雷达在哪里”，并不会直接告诉机器人“这面墙在房间地图的哪个位置”。</p>
+<p>机器人移动以后，要把新扫描接到旧地图上，必须知道自己移动了多少、转了多少。如果转角估错，本来笔直的墙，就可能被画成两道甚至多道。</p>
+<p>这就是 SLAM 需要同时解决的两个问题：</p>
+<ul>
+<li><strong>定位</strong>：估计机器人当前的位置和朝向，也就是位姿。</li>
+<li><strong>建图</strong>：依据观测和位姿，逐步建立环境表示。</li>
+</ul>
+<p>地图能帮助判断当前位置，位置估计又决定扫描如何放进地图，二者相互影响。<strong>Gmapping、Cartographer 和 SLAM Toolbox 都属于 SLAM；SLAM Toolbox 只是其中一个软件的名称。</strong></p>
+<p>还有一个常见误解：运行建图程序，并不意味着机器人会自己探索。当前这组实验是人工遥控采集观测，SLAM 根据数据建图。自动选择下一处探索位置，还需要额外的探索决策功能。</p>
+<h2 id="二小车的数据怎样变成地图">二、小车的数据怎样变成地图</h2>
+<p>本机这台 MicroROS V2 使用二维激光雷达、底盘里程计和 IMU。电脑通过 micro-ROS Agent 接收数据，EKF 融合部分里程计与 IMU 信息，再提供给建图系统。</p>
+
+
+<pre class="mermaid">
+  flowchart TD
+    A[小车雷达] --&gt;|scan| B[micro-ROS Agent]
+    C[底盘里程计与 IMU] --&gt; B
+    B --&gt;|odom_raw 与 imu| D[EKF 里程计融合]
+    B --&gt;|scan| E[SLAM 建图]
+    D --&gt;|odom 与对应 TF| E
+    F[机器人模型与传感器安装 TF] --&gt; E
+    E --&gt;|map 与 map 到 odom 变换| G[RViz 显示]
+    E --&gt; H[保存地图]
+    H --&gt; I[后续定位与导航]
+</pre>
+
+
+<p>这张图描述的是本机实车的数据关系，不代表所有 SLAM 都必须使用同一组传感器。</p>
+<p>其中几类数据值得分清：</p>
+<table>
+	<thead>
+			<tr>
+					<th>数据</th>
+					<th>表达什么</th>
+					<th>在本机系统中的作用</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>/scan</code></td>
+					<td>各方向上的激光距离</td>
+					<td>提供周围表面的观测</td>
+			</tr>
+			<tr>
+					<td><code>/odom_raw</code>、<code>/imu</code></td>
+					<td>底盘运动与惯性测量</td>
+					<td>参与 EKF 融合</td>
+			</tr>
+			<tr>
+					<td><code>/odom</code></td>
+					<td>融合后的里程计</td>
+					<td>提供短期运动估计</td>
+			</tr>
+			<tr>
+					<td><code>/tf</code>、<code>/tf_static</code></td>
+					<td>坐标系之间的关系</td>
+					<td>把雷达观测转换到正确位置</td>
+			</tr>
+			<tr>
+					<td><code>/map</code></td>
+					<td>二维占据栅格地图</td>
+					<td>表达空闲、占据与未知区域</td>
+			</tr>
+	</tbody>
+</table>
+<p>本机的 TF 主链为：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>map → odom → base_footprint → base_link → laser_frame
+</span></span></code></pre></div><p>SLAM 提供 <code>map → odom</code>，EKF 提供 <code>odom → base_footprint</code>，机器人模型与关节状态提供后续车体和雷达之间的变换。前者允许全局位置修正，后者承担连续的局部运动估计。</p>
+<p>因此，RViz 有红色雷达点，并不代表建图链路已经完整。还要能把<strong>扫描时刻</strong>的雷达坐标转换到建图所需坐标系；时间戳和 TF 对不上，地图就可能无法更新。</p>
+<h2 id="三gmapping同时保留多种轨迹假设">三、Gmapping：同时保留多种轨迹假设</h2>
+<p>Gmapping 采用 Rao–Blackwellized 粒子滤波。初学时可以先把它理解为：系统同时保留若干种“机器人可能怎样走过来”的假设，每个粒子代表一种轨迹假设，并关联相应的地图估计。</p>
+<p>大致过程是：</p>
+<ol>
+<li>根据里程计预测新的位置。</li>
+<li>用激光扫描与地图匹配，修正估计并更新粒子的权重。</li>
+<li>必要时进行重采样，保留更符合观测的假设。</li>
+</ol>
+<p>它的特点是从概率角度处理运动与观测的不确定性。学习时，可以沿着“预测、匹配、权重、重采样”这条线理解。</p>
+<p><strong>适合怎样使用？</strong> 对里程计较可靠、范围较小的二维建图任务，它是值得了解的经典方案，也适合用来认识粒子滤波 SLAM。</p>
+<p><strong>局限在哪里？</strong> 粒子数量、地图规模和观测处理都会影响资源开销。标准实现没有像后面两种方案那样独立的位姿图全局回环优化机制，因此不能把“绕回原处”直接理解为“一定会全局修正所有累计误差”。这也不意味着它完全不能利用重访区域的观测。</p>
+<p>在这台电脑的 ROS 2 Jazzy 环境里，实验使用的是旧 ROS 2 移植代码，并做了接口、参数和地图 QoS 的兼容处理。厂家目录中有启动文件，与当前系统已经具备可直接运行的依赖，是两件事。</p>
+<h2 id="四cartographer先建立子地图再优化整体关系">四、Cartographer：先建立子地图，再优化整体关系</h2>
+<p>Cartographer 把工作分成局部 SLAM 和全局 SLAM。</p>
+<p>局部部分利用扫描匹配估计运动，将一段时间内的观测累积为<strong>子地图</strong>。全局部分寻找轨迹节点与子地图之间的约束，在重访区域时尝试识别回环，再通过优化调整整体关系。</p>
+<p>可以把它想成：先画出一块块相对可靠的小地图，再根据它们之间的联系，修正整张地图的拼接。</p>
+<p><strong>回环是什么？</strong> 比如小车绕房间一圈，重新看到出发附近的墙面。如果系统成功确认“这里以前来过”，就能引入新的约束，用来修正此前的累计误差。前提是匹配可靠，不是只要走成一圈就自动成立。</p>
+<p><strong>适合怎样使用？</strong> 想进一步学习子地图、局部匹配和全局优化，或者任务需要认真处理累计误差时，可以评估 Cartographer。</p>
+<p><strong>使用时重点看什么？</strong> 传感器输入、时间戳、坐标系和匹配参数都很重要。全局约束搜索与优化也需要计算资源，实际开销应测量，不能仅凭算法名称推断。</p>
+<p>厂家这份二维配置中有：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-lua" data-lang="lua"><span style="display:flex;"><span>use_odometry <span style="color:#f92672">=</span> <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>TRAJECTORY_BUILDER_2D.use_imu_data <span style="color:#f92672">=</span> <span style="color:#66d9ef">false</span>
+</span></span></code></pre></div><p>它表示 Cartographer 直接使用里程计，而不直接接收 IMU 数据。但本机 EKF 已经使用部分 IMU 信息来生成融合里程计，所以不能把它解释成“整套系统没有用 IMU”。</p>
+<h2 id="五slam-toolbox把关键扫描位置组织成位姿图">五、SLAM Toolbox：把关键扫描位置组织成位姿图</h2>
+<p>SLAM Toolbox 也是二维激光 SLAM。它以里程计提供运动初值，进行扫描匹配，将关键位置组织为位姿图，并利用相邻观测和回环约束修正整体关系。</p>
+<p>这里的“图”不是屏幕上的地图图片，而是一组位置节点与节点之间的约束。优化这些关系，才会影响最终呈现出的轨迹和地图。</p>
+<p>它支持同步、异步建图，也支持保存和重新加载位姿图，以及继续建图和定位等功能。厂家入口启动的是 <code>async_slam_toolbox_node</code>，参数文件为 <code>mapper_params_online_async.yaml</code>。</p>
+<p><strong>适合怎样使用？</strong> 对已经在学 ROS 2 的我们，它提供了一条从实时建图到图数据保存、继续建图的学习路线，可以逐步深入。</p>
+<p><strong>使用时重点看什么？</strong> 它同样依赖合理的时序、里程计和扫描匹配。重复、对称的环境可能造成匹配歧义；错误的回环约束也可能影响整张地图。</p>
+<p>本次实验为了排查第二圈出现分裂的问题，使用了时间过滤、隔帧处理，并临时关闭回环。因此，这张结果图不能用于评价它完整的回环能力，也不能据此得出“SLAM Toolbox 不支持回环”的结论。多项调整一起生效，也还不能锁定唯一的问题根因。</p>
+<h2 id="六把三种方法放在一起看">六、把三种方法放在一起看</h2>
+<table>
+	<thead>
+			<tr>
+					<th>方法</th>
+					<th>理解原理的抓手</th>
+					<th>值得学习或评估的方向</th>
+					<th>本机使用时的关注点</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Gmapping</td>
+					<td>粒子与轨迹假设</td>
+					<td>粒子滤波、小范围二维建图</td>
+					<td>里程计质量、粒子与扫描匹配参数、移植兼容性</td>
+			</tr>
+			<tr>
+					<td>Cartographer</td>
+					<td>局部子地图与全局优化</td>
+					<td>子地图、回环、累计误差修正</td>
+					<td>传感器配置、TF、时序、约束匹配</td>
+			</tr>
+			<tr>
+					<td>SLAM Toolbox</td>
+					<td>扫描匹配与位姿图</td>
+					<td>ROS 2 建图、图保存、继续建图</td>
+					<td>时序、运动初值、回环可靠性</td>
+			</tr>
+	</tbody>
+</table>
+<p>这只是理解入口。Cartographer 同样使用图优化，SLAM Toolbox 内部也有具体的匹配与优化方法，不能把几个关键词当成彼此完全互斥的分类。</p>
+<p>如果是继续推进本机项目，我会先验证当前已得到的可用地图能否稳定支持定位与导航，再围绕有问题的场景诊断参数。换算法可以做对比，但不应代替检查输入数据。</p>
+<h2 id="七这次实车地图能说明什么">七、这次实车地图能说明什么</h2>
+<p>下面使用项目中 2026 年 12 月 4 日保存的对比图。三份地图的分辨率均为 <strong>0.05 m/格，也就是每格 5 cm</strong>。</p>
+<p><img src="/my-blog/img/posts/post8/three-maps-comparison.png" alt="同尺度实车地图：Cartographer、关闭回环的 SLAM Toolbox、Gmapping 三圈结果"></p>
+<p>图像只裁掉未知外框，并分别居中，没有旋转、配准或补墙。坐标轴用于展示相对距离，不是三张地图共享的原点。白色是空闲，黑色是占据，灰色是未知。</p>
+<table>
+	<thead>
+			<tr>
+					<th>方法与本次设置</th>
+					<th>从终图可以观察到的现象</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Cartographer，厂家二维配置</td>
+					<td>围挡主体较紧凑，接近矩形，外部也存在白色区域和条带</td>
+			</tr>
+			<tr>
+					<td>SLAM Toolbox，时间过滤、隔帧处理、关闭回环</td>
+					<td>主体闭合成形，朝向倾斜，下方有较长条带与散点</td>
+			</tr>
+			<tr>
+					<td>Gmapping，时间过滤、隔帧处理、三圈</td>
+					<td>主体轮廓成形，右边界有波动，向外的条带较多</td>
+			</tr>
+	</tbody>
+</table>
+<p>这里有几个结论需要克制。</p>
+<p><strong>朝向倾斜不等于地图变形。</strong> 地图坐标系与房间边界不一定对齐。判断尺寸和形状，应结合实际测量，而不是看它是否水平。</p>
+<p><strong>白色区域更多不等于地图更好。</strong> 它可能包含围挡外的观测。围挡缝隙、低于扫描面的挡板、先前累计观测和匹配误差，都可能与外部条带有关；终图不足以确定每条条带的原因，更不能直接认定激光“穿透了箱子”。</p>
+<p><strong>主体看起来紧凑，也不能证明尺寸最准确。</strong> 目前没有围挡边长真值和轨迹真值，三次人工行驶路线、有效量程及输入处理也不完全相同。</p>
+<p>因此，当前可以优先用已保存的 Cartographer 地图做后续定位、导航验证，但这是一项项目推进选择，不是三种算法的绝对排名。</p>
+<h2 id="八看到重影和缺墙先检查什么">八、看到重影和缺墙，先检查什么</h2>
+<h3 id="先检查传感器时间和-tf">先检查传感器、时间和 TF</h3>
+<p>雷达是否持续输出有效数据？里程计转动方向是否合理？消息是否使用同一时间基准？扫描发生时的 TF 是否可查询？</p>
+<p>本机数据通过无线链路传输，项目记录里出现过时间戳跳变和延迟现象。延迟、时间戳错误与真正的机器人运动不能混为一谈；调大 TF 等待时间，也不会自动修正错误的采样时间。</p>
+<h3 id="再检查观测范围和更新条件">再检查观测范围和更新条件</h3>
+<p>厂家配置与本机实车配置并不完全相同。例如，SLAM Toolbox 的厂家文件将 <code>max_laser_range</code> 配为 2 m，后续本机配置调整到了 8 m；记录扫描的位移和转角门槛也有调整。</p>
+<p>这些差异会影响进入系统的观测或更新行为。对比时必须记录实际加载了哪份配置，不能只写“都用了默认参数”。设置更大的软件量程，也不会凭空增加雷达的真实探测能力。</p>
+<h3 id="最后检查运动方式与环境">最后检查运动方式与环境</h3>
+<p>过快转弯、重复结构、打滑和动态障碍，都可能影响匹配。二维雷达只扫描一个平面：低于扫描面的障碍，可能不会进入地图；玻璃等表面也可能难以稳定观测。</p>
+<p>地图缺一块，不一定是 SLAM 算法没把墙画好，也可能根本没有获得足够、可靠的观测。</p>
+<h2 id="九地图存下来了为什么还不能直接等同于导航成功">九、地图存下来了，为什么还不能直接等同于导航成功</h2>
+<p>一份导航常用地图通常包括图片和 YAML 元数据：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#75715e"># 来自本次 Cartographer 地图，数值仅对应这次保存结果</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">image</span>: <span style="color:#ae81ff">enclosed_cartographer_20261204.pgm</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">mode</span>: <span style="color:#ae81ff">trinary</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">resolution</span>: <span style="color:#ae81ff">0.050</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">origin</span>: [-<span style="color:#ae81ff">1.814</span>, -<span style="color:#ae81ff">3.605</span>, <span style="color:#ae81ff">0</span>]
+</span></span><span style="display:flex;"><span><span style="color:#f92672">negate</span>: <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">occupied_thresh</span>: <span style="color:#ae81ff">0.65</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">free_thresh</span>: <span style="color:#ae81ff">0.196</span>
+</span></span></code></pre></div><p>图片保存栅格信息；YAML 记录分辨率、地图原点和解释图像的阈值等。分辨率为 5 cm，不代表建图精度就达到了 5 cm；图像尺寸也不等于实际可通行区域大小。</p>
+<p>此外，<strong>占据栅格地图与 SLAM 内部状态是不同的产物</strong>。本次还保存了 Cartographer 的 <code>.pbstream</code>，以及 SLAM Toolbox 的 <code>.posegraph</code>、<code>.data</code> 文件。它们用于相应软件的状态恢复等流程，不能简单当成另一张 PGM 图片。</p>
+<p>如果想继续建图，需要使用软件支持的状态保存与加载机制；如果想拿已有地图做导航，则还需要完成定位，再让 Nav2 基于地图和实时观测构建代价地图、规划路径、控制行驶。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>建图：环境是什么样
+</span></span><span style="display:flex;"><span>定位：机器人现在在哪里
+</span></span><span style="display:flex;"><span>路径规划：下一段应该怎么走
+</span></span><span style="display:flex;"><span>控制执行：怎样沿路径运动
+</span></span></code></pre></div><p>对于后续蛇形覆盖，还要明确场内工作边界。SLAM 地图中观测到的空闲区域，可能包含围挡外空间，并不会自动变成“允许覆盖作业的区域”。</p>
+<h2 id="十接下来怎样做更可信的对比">十、接下来怎样做更可信的对比</h2>
+<p>这次结果适合帮助理解方法和发现工程问题。若要继续比较性能，下一步可以：</p>
+<ol>
+<li>保存同一段激光、里程计、IMU 和必要 TF 数据，保留原始时间信息，使用一致的回放时间设置。</li>
+<li>统一可比的输入范围与时间异常处理，记录各自真正生效的参数，尤其说明回环是否开启。</li>
+<li>测量实际围挡边长，统计边长误差、墙体厚度与重影，并重复实验。</li>
+<li>记录失败情况、处理延迟、CPU 与内存占用；有轨迹真值或可靠参照时，再评估定位误差。</li>
+</ol>
+<p>同一录包可以减少驾驶路线差异，但也不能自动保证比较公平。还要确认每种实现使用了哪些输入，以及回放是否正确。</p>
+<p>对这周的学习来说，我最大的收获是：建图不是在 RViz 里“画出一间房”就结束了。传感器、里程计、时间、TF、匹配与优化共同决定了地图的可信程度。把这些环节理解清楚，后面选择导航规划器、做蛇形覆盖时，才知道自己依据的地图究竟表达了什么。</p>
+<h2 id="参考与代码入口">参考与代码入口</h2>
+<ul>
+<li><a href="https://openslam-org.github.io/gmapping.html" target="_blank">Gmapping / OpenSLAM</a>：粒子滤波 SLAM 的方法介绍。</li>
+<li><a href="https://google-cartographer-ros.readthedocs.io/en/latest/algo_walkthrough.html" target="_blank">Cartographer 算法说明</a>：局部 SLAM、子地图与全局优化。</li>
+<li><a href="https://github.com/SteveMacenski/slam_toolbox" target="_blank">SLAM Toolbox 项目说明</a>：同步/异步建图、位姿图序列化与继续建图等能力。</li>
+<li><a href="https://www.ros.org/reps/rep-0105.html" target="_blank">ROS REP-105：移动机器人坐标系约定</a>：理解 <code>map</code>、<code>odom</code> 与机器人坐标系的关系。</li>
+</ul>
+<p>本文核对的厂家代码位于 <code>MicroROS_V2/mircoros_v2/src/microros_v2_bringup/</code>，重点是 <code>launch/</code> 下的三个建图入口及其引用的参数文件。实车观察依据项目中 12 月 4 日的《三种建图方法对比》与保存地图整理；本文写作过程没有重新启动或遥控小车。</p>
+
+        
+      </section>
+
+      
+      <div class="divider"></div>
+      <div class="flex flex-col md:flex-row justify-between gap-4 py-4">
+        
+        <div></div>
+        
+
+        
+        <a role="button" class="btn btn-outline h-12" href="/my-blog/posts/post7/" title="ROS2 导航规划器怎么选：从 NavFn、Smac 到局部控制">
+          <div class="inline-flex flex-col items-end">
+            <span class="text-base-content/60 text-xs font-normal">下一页</span>
+            <span class="max-w-48 truncate">ROS2 导航规划器怎么选：从 NavFn、Smac 到局部控制</span>
+          </div>
+          <ion-icon name="chevron-forward"></ion-icon>
+        </a>
+        
+      </div>
+      
+
+      
+    </article>
+  </div>
+
+  <div
+    x-data="tocHighlighter()"
+    @scroll.window="debouncedScroll"
+    class="reading-toc"
+  >
+    
+      <nav id="TableOfContents">
+  <ul>
+    <li><a href="#一为什么建图还要同时估计自己的位置">一、为什么建图还要同时估计自己的位置</a></li>
+    <li><a href="#二小车的数据怎样变成地图">二、小车的数据怎样变成地图</a></li>
+    <li><a href="#三gmapping同时保留多种轨迹假设">三、Gmapping：同时保留多种轨迹假设</a></li>
+    <li><a href="#四cartographer先建立子地图再优化整体关系">四、Cartographer：先建立子地图，再优化整体关系</a></li>
+    <li><a href="#五slam-toolbox把关键扫描位置组织成位姿图">五、SLAM Toolbox：把关键扫描位置组织成位姿图</a></li>
+    <li><a href="#六把三种方法放在一起看">六、把三种方法放在一起看</a></li>
+    <li><a href="#七这次实车地图能说明什么">七、这次实车地图能说明什么</a></li>
+    <li><a href="#八看到重影和缺墙先检查什么">八、看到重影和缺墙，先检查什么</a>
+      <ul>
+        <li><a href="#先检查传感器时间和-tf">先检查传感器、时间和 TF</a></li>
+        <li><a href="#再检查观测范围和更新条件">再检查观测范围和更新条件</a></li>
+        <li><a href="#最后检查运动方式与环境">最后检查运动方式与环境</a></li>
+      </ul>
+    </li>
+    <li><a href="#九地图存下来了为什么还不能直接等同于导航成功">九、地图存下来了，为什么还不能直接等同于导航成功</a></li>
+    <li><a href="#十接下来怎样做更可信的对比">十、接下来怎样做更可信的对比</a></li>
+    <li><a href="#参考与代码入口">参考与代码入口</a></li>
+  </ul>
+</nav>
+    
+  </div>
+</div>
+
+    </main>
+    <footer class="site-footer"><div><a href="/my-blog/">翠速小筑</a><span>把每一次踩坑，都留成路标。</span></div><div><span>© 2026 WSB-666</span><a href="/my-blog/about/">关于</a><a href="/my-blog/rss.xml">RSS 订阅 ↗</a><a href="https://gohugo.io/">Hugo</a></div></footer>
+
+
+    
+<script src="/my-blog/js/main.min.js"></script>
+<script>document.addEventListener('alpine:initialized',()=>{const s=Alpine.store('darkMode');s.changeSyntaxHighlightingTheme=function(){if(!window.customSyntaxHighlighting)return;const link=document.querySelector('link[data-custom-syntax-highlighting]');if(link)link.href=this.isDark()?window.customSyntaxHighlighting.dark:window.customSyntaxHighlighting.light;};});</script>
+
+    
+
+
+  <script
+  src="https://cdn.jsdelivr.net/npm/luxon@3.7.2/build/global/luxon.min.js"
+  integrity="sha256-UWxf6lyCvfH7XEcrmq/cqc2m3IBrLBLOnWLC4Pw0gQQ="
+  crossorigin="anonymous"
+></script>
+<script>
+  format()
+
+  function format() {
+    document.querySelectorAll('span[data-format="luxon"]').forEach((el) => {
+      const date = el.textContent
+
+      el.textContent = luxon.DateTime.fromISO(date, { locale: 'zh' }).toFormat(
+        'yyyy年MM月dd日',
+      )
+    })
+  }
+</script>
+
+
+
+
+
+
+
+  
+
+<script src="/my-blog/js/toc.min.js"></script>
+
+
+  
+    <script type="module">
+      import mediumZoom from 'https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/+esm';
+      mediumZoom('#dream-single-post-content img', {
+        background: 'oklch(var(--b1))',
+        margin: 24,
+      })
+    </script>
+  
+
+
+
+
+
+
+    
+      <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.16.0/dist/mermaid.esm.min.mjs';
+
+        mermaid.initialize({ startOnLoad: false });
+        await mermaid.run({ querySelector: '.mermaid' });
+
+        document.querySelectorAll('.mermaid-panzoom').forEach((container) => {
+          const mermaid = container.firstElementChild;
+          const diagram = mermaid.querySelector('svg');
+          const panzoom = window.Panzoom(diagram, { maxScale: 5 });
+          const resetButton = container.querySelector('.mermaid-panzoom-reset');
+
+          mermaid.addEventListener('wheel', panzoom.zoomWithWheel);
+          resetButton.addEventListener('click', () => panzoom.reset());
+        });
+      </script>
+      <script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.6.2/dist/panzoom.min.js" integrity="sha256-PONU73tJPvtipNSsqvhvotYCfrYphXpOFEBB3hoRLB4=" crossorigin="anonymous"></script>
+    
+
+    
+
+    
+
+    
+
+    <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@8.0.13/dist/ionicons/ionicons.esm.js" integrity="sha256-46Vf2l/aX0tBSf2YXcaYMxF7JVJl30zn8Y9L9zZNXMA=" crossorigin="anonymous"></script>
+  </body>
+</html>

@@ -2,25 +2,34 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://wsb-666.github.io/my-blog/posts/</loc>
+    <lastmod>2026-12-06T12:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://wsb-666.github.io/my-blog/tags/ros2/</loc>
+    <lastmod>2026-12-06T12:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://wsb-666.github.io/my-blog/tags/slam/</loc>
+    <lastmod>2026-12-06T12:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://wsb-666.github.io/my-blog/tags/</loc>
+    <lastmod>2026-12-06T12:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://wsb-666.github.io/my-blog/</loc>
+    <lastmod>2026-12-06T12:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://wsb-666.github.io/my-blog/tags/%E5%AF%BC%E8%88%AA/</loc>
+    <lastmod>2026-12-06T12:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://wsb-666.github.io/my-blog/posts/post8/</loc>
+    <lastmod>2026-12-06T12:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://wsb-666.github.io/my-blog/tags/%E5%BB%BA%E5%9B%BE/</loc>
+    <lastmod>2026-12-06T12:00:00+08:00</lastmod>
+  </url><url>
     <loc>https://wsb-666.github.io/my-blog/tags/nav2/</loc>
     <lastmod>2026-11-28T12:00:00+08:00</lastmod>
   </url><url>
-    <loc>https://wsb-666.github.io/my-blog/posts/</loc>
-    <lastmod>2026-11-28T12:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://wsb-666.github.io/my-blog/tags/ros2/</loc>
-    <lastmod>2026-11-28T12:00:00+08:00</lastmod>
-  </url><url>
     <loc>https://wsb-666.github.io/my-blog/posts/post7/</loc>
-    <lastmod>2026-11-28T12:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://wsb-666.github.io/my-blog/tags/</loc>
-    <lastmod>2026-11-28T12:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://wsb-666.github.io/my-blog/</loc>
-    <lastmod>2026-11-28T12:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://wsb-666.github.io/my-blog/tags/%E5%AF%BC%E8%88%AA/</loc>
     <lastmod>2026-11-28T12:00:00+08:00</lastmod>
   </url><url>
     <loc>https://wsb-666.github.io/my-blog/tags/%E8%B7%AF%E5%BE%84%E8%A7%84%E5%88%92/</loc>

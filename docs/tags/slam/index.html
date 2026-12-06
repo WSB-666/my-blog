@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hans"
+  x-data
+  :class="$store.darkMode.isDark() ? 'dark' : 'light'"
+  :data-theme="$store.darkMode.theme()">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLAM | 翠速小筑</title>
+
+    
+  
+    <link href="/my-blog/favicon.svg" rel="icon" type="image/x-icon" />
+  
+
+
+<link rel="canonical" href="https://wsb-666.github.io/my-blog/tags/slam/" />
+
+
+
+<meta name="author" content="WSB-666" />
+<meta name="description" content="记录技术学习、项目开发和生活感悟的个人博客" />
+
+
+
+<meta name="generator" content="Hugo 0.169.0">
+
+
+<meta property="og:url" content="https://wsb-666.github.io/my-blog/tags/slam/">
+	<meta property="og:site_name" content="翠速小筑">
+	<meta property="og:title" content="SLAM">
+	<meta property="og:description" content="记录技术学习、项目开发和生活感悟的个人博客">
+	<meta property="og:locale" content="zh_Hans">
+	<meta property="og:type" content="website">
+
+
+
+
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="SLAM">
+	<meta name="twitter:description" content="记录技术学习、项目开发和生活感悟的个人博客">
+
+
+
+
+  
+
+<link rel="stylesheet" href="/my-blog/css/output.min.css" />
+
+
+<style>
+
+#dream-global-bg {
+  background-image: url(/my-blog/img/background-storybook-light.webp);
+}
+
+
+
+html.dark #dream-global-bg {
+  background-image: url(/my-blog/img/background-storybook-dark.webp);
+}
+
+</style>
+
+
+
+     
+
+    
+    
+    
+    
+    <link rel="stylesheet" href="/my-blog/css/custom.css?v=88ab32726d17" />
+    
+
+    <script>
+      window.lightTheme = 'emerald'
+      window.darkTheme = 'forest'
+
+      ;(function() {
+        const isDark = ('hugo-theme-dream-is-dark' in localStorage)
+          ? window.localStorage.getItem('hugo-theme-dream-is-dark') === 'y'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches
+        const theme = isDark ? window.darkTheme : window.lightTheme
+
+        document.documentElement.setAttribute('data-theme', theme)
+      })()
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.15.12/dist/cdn.min.js" integrity="sha256-V7N9fK6aJ9ll/a5K3MhEJF39xAfmVa7oXc//OggDaj8=" crossorigin="anonymous"></script>
+  </head>
+
+  <body x-data="{
+    flip: false,
+  }">
+    
+      <div id="dream-global-bg"></div>
+    
+
+    <a class="skip-link" href="#main-content">跳到正文</a>
+<header class="site-header">
+  <nav class="site-nav" aria-label="主导航">
+    <a class="site-brand" href="/my-blog/"><span class="brand-mark" aria-hidden="true">翠</span><span>翠速小筑<small>学习 · 实践 · 记录</small></span></a>
+    <div class="nav-links">
+      <a href="/my-blog/" >首页</a>
+      <a href="/my-blog/posts/" >文章</a>
+      <a href="/my-blog/tags/" aria-current="page">主题</a>
+      <a href="/my-blog/about/" >关于</a>
+      <button class="theme-toggle" type="button" @click="$store.darkMode.toggle($store.darkMode.isDark() ? 'n' : 'y')" :aria-label="$store.darkMode.isDark() ? '切换浅色模式' : '切换深色模式'" title="切换明暗模式"><span aria-hidden="true">◐</span></button>
+    </div>
+  </nav>
+</header>
+
+
+    <main id="main-content" class="site-main">
+      <section class="archive-page"><a class="article-back" href="/my-blog/tags/">← 主题索引</a><h1>SLAM</h1><p class="page-description">关于这个主题的 1 篇记录。</p><article class="post-row"><div class="post-row-copy"><div class="post-meta"><time datetime="2026-12-06">2026.12.06</time><span>10 分钟阅读</span></div><h2><a href="/my-blog/posts/post8/">导航之前先建图：Gmapping、Cartographer 和 SLAM Toolbox 怎么选</a></h2><p>从 MicroROS V2 的三个建图入口出发，结合实车地图，理解粒子滤波、子地图与位姿图，以及建图如何接上 Nav2 导航。</p><div class="post-tags"><a href="/my-blog/tags/ros2/">ROS2</a><a href="/my-blog/tags/slam/">SLAM</a><a href="/my-blog/tags/%E5%BB%BA%E5%9B%BE/">建图</a></div></div><a class="post-thumb" href="/my-blog/posts/post8/" aria-label="阅读：导航之前先建图：Gmapping、Cartographer 和 SLAM Toolbox 怎么选"><img src="/my-blog/img/covers/post8-mapping.svg" alt="" loading="lazy" /></a></article>
+</section>
+    </main>
+    <footer class="site-footer"><div><a href="/my-blog/">翠速小筑</a><span>把每一次踩坑，都留成路标。</span></div><div><span>© 2026 WSB-666</span><a href="/my-blog/about/">关于</a><a href="/my-blog/rss.xml">RSS 订阅 ↗</a><a href="https://gohugo.io/">Hugo</a></div></footer>
+
+
+    
+<script src="/my-blog/js/main.min.js"></script>
+<script>document.addEventListener('alpine:initialized',()=>{const s=Alpine.store('darkMode');s.changeSyntaxHighlightingTheme=function(){if(!window.customSyntaxHighlighting)return;const link=document.querySelector('link[data-custom-syntax-highlighting]');if(link)link.href=this.isDark()?window.customSyntaxHighlighting.dark:window.customSyntaxHighlighting.light;};});</script>
+
+     
+
+    
+
+    
+
+    
+
+    
+
+    <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons@8.0.13/dist/ionicons/ionicons.esm.js" integrity="sha256-46Vf2l/aX0tBSf2YXcaYMxF7JVJl30zn8Y9L9zZNXMA=" crossorigin="anonymous"></script>
+  </body>
+</html>

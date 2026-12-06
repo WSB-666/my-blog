@@ -10,28 +10,42 @@
 		
 		
 		
-			<lastBuildDate>Sat, 28 Nov 2026 12:00:00 +0800</lastBuildDate>
+			<lastBuildDate>Sun, 06 Dec 2026 12:00:00 +0800</lastBuildDate>
 		
 			<atom:link href="https://wsb-666.github.io/my-blog/tags/rss.xml" rel="self" type="application/rss+xml" />
 			<item>
-				<title>Nav2</title>
-				<link>https://wsb-666.github.io/my-blog/tags/nav2/</link>
-				<pubDate>Sat, 28 Nov 2026 12:00:00 +0800</pubDate>
-				<guid>https://wsb-666.github.io/my-blog/tags/nav2/</guid>
+				<title>ROS2</title>
+				<link>https://wsb-666.github.io/my-blog/tags/ros2/</link>
+				<pubDate>Sun, 06 Dec 2026 12:00:00 +0800</pubDate>
+				<guid>https://wsb-666.github.io/my-blog/tags/ros2/</guid>
 				<description></description>
 			</item>
 			<item>
-				<title>ROS2</title>
-				<link>https://wsb-666.github.io/my-blog/tags/ros2/</link>
-				<pubDate>Sat, 28 Nov 2026 12:00:00 +0800</pubDate>
-				<guid>https://wsb-666.github.io/my-blog/tags/ros2/</guid>
+				<title>SLAM</title>
+				<link>https://wsb-666.github.io/my-blog/tags/slam/</link>
+				<pubDate>Sun, 06 Dec 2026 12:00:00 +0800</pubDate>
+				<guid>https://wsb-666.github.io/my-blog/tags/slam/</guid>
 				<description></description>
 			</item>
 			<item>
 				<title>导航</title>
 				<link>https://wsb-666.github.io/my-blog/tags/%E5%AF%BC%E8%88%AA/</link>
-				<pubDate>Sat, 28 Nov 2026 12:00:00 +0800</pubDate>
+				<pubDate>Sun, 06 Dec 2026 12:00:00 +0800</pubDate>
 				<guid>https://wsb-666.github.io/my-blog/tags/%E5%AF%BC%E8%88%AA/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>建图</title>
+				<link>https://wsb-666.github.io/my-blog/tags/%E5%BB%BA%E5%9B%BE/</link>
+				<pubDate>Sun, 06 Dec 2026 12:00:00 +0800</pubDate>
+				<guid>https://wsb-666.github.io/my-blog/tags/%E5%BB%BA%E5%9B%BE/</guid>
+				<description></description>
+			</item>
+			<item>
+				<title>Nav2</title>
+				<link>https://wsb-666.github.io/my-blog/tags/nav2/</link>
+				<pubDate>Sat, 28 Nov 2026 12:00:00 +0800</pubDate>
+				<guid>https://wsb-666.github.io/my-blog/tags/nav2/</guid>
 				<description></description>
 			</item>
 			<item>
@@ -84,7 +98,7 @@
 				<description></description>
 			</item>
 			<item>
-				<title>Ros 2</title>
+				<title>ROS 2</title>
 				<link>https://wsb-666.github.io/my-blog/tags/ros-2/</link>
 				<pubDate>Sat, 24 Oct 2026 12:00:00 +0800</pubDate>
 				<guid>https://wsb-666.github.io/my-blog/tags/ros-2/</guid>
